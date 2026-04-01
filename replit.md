@@ -50,6 +50,21 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 ## Packages
 
+### `artifacts/grownt-build` (`@workspace/grownt-build`)
+
+React + Vite web application for the Grownt Build construction project management platform.
+
+- Entry: `src/main.tsx` → `src/App.tsx`
+- Authentication: Keycloak SSO via `src/hooks/use-keycloak.tsx` (KeycloakProvider + useKeycloak hook)
+- Data: Supabase client at `src/lib/supabase.ts`
+- App shell: `src/components/layout/app-shell.tsx` — header with nav, user info, logout
+- Pages: `src/pages/home.tsx` (dashboard), `src/pages/not-found.tsx` (404)
+- Does NOT use the shared API server or generated hooks — connects directly to Keycloak and Supabase
+- Keycloak config: `src/lib/keycloak.ts`
+- Environment variables (VITE_ prefixed, shared): VITE_KEYCLOAK_URL, VITE_KEYCLOAK_REALM, VITE_KEYCLOAK_CLIENT_ID, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+- Dependencies: `keycloak-js`, `@supabase/supabase-js`
+- `pnpm --filter @workspace/grownt-build run dev` — run the dev server
+
 ### `artifacts/api-server` (`@workspace/api-server`)
 
 Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.

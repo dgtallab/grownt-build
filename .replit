@@ -24,3 +24,12 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+VITE_KEYCLOAK_URL = "https://sso-plataforma.grownt.tech/"
+VITE_KEYCLOAK_REALM = "plataformagt"
+VITE_KEYCLOAK_CLIENT_ID = "grownt-build"
+VITE_SUPABASE_URL = "https://rkngbdsflkveysegsyxv.supabase.co"
+VITE_SUPABASE_ANON_KEY = "sb_publishable_vVciuV3p_hwznZ6RrjzA7w_o5ZzGvUF"
