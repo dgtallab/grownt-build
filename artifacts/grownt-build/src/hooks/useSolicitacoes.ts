@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSupabase } from "@/hooks/useSupabase";
 import { useAuth } from "@/providers/AuthProvider";
-import type { SolicitacaoCompra } from "@/lib/types";
+import type { SolicitacaoCompra, ItemSolicitacao } from "@/lib/types";
 
 export function useSolicitacoes(obraId: string | undefined) {
   const supabase = useSupabase();
@@ -25,7 +25,7 @@ export function useSolicitacoes(obraId: string | undefined) {
 
   const createMutation = useMutation({
     mutationFn: async (
-      input: Omit<SolicitacaoCompra, "id" | "criado_em" | "atualizado_em" | "criado_por" | "aprovado_por">
+      input: Omit<SolicitacaoCompra, "id" | "criado_em" | "atualizado_em" | "criado_por" | "aprovado_financeiro_por" | "aprovado_gestor_por">
     ) => {
       if (!perfilId) throw new Error("Perfil do usuario nao encontrado");
 
@@ -67,6 +67,63 @@ export function useSolicitacoes(obraId: string | undefined) {
     isLoading: listQuery.isLoading,
     error: listQuery.error,
     create: createMutation.mutateAsync,
+    isCreating: createMutation.isPending,
     update: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
+  };
+}
+
+export function useItensSolicitacao(solicitacaoId: string | undefined) {
+  const supabase = useSupabase();
+  const queryClient = useQueryClient();
+
+  const listQuery = useQuery<ItemSolicitacao[]>({
+    queryKey: ["itens_solicitacao", solicitacaoId],
+    enabled: !!solicitacaoId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("itens_solicitacao")
+        .select("*")
+        .eq("solicitacao_id", solicitacaoId!)
+        .order("criado_em", { ascending: true });
+
+      if (error) throw error;
+      return (data ?? []) as ItemSolicitacao[];
+    },
+  });
+
+  const insertBatch = async (
+    items: Omit<ItemSolicitacao, "id" | "criado_em">[]
+  ) => {
+    if (items.length === 0) return [];
+    const { data, error } = await supabase
+      .from("itens_solicitacao")
+      .insert(items)
+      .select();
+
+    if (error) throw error;
+    queryClient.invalidateQueries({
+      queryKey: ["itens_solicitacao", solicitacaoId],
+    });
+    return data as ItemSolicitacao[];
+  };
+
+  const deleteBySolicitacao = async (sid: string) => {
+    const { error } = await supabase
+      .from("itens_solicitacao")
+      .delete()
+      .eq("solicitacao_id", sid);
+
+    if (error) throw error;
+    queryClient.invalidateQueries({
+      queryKey: ["itens_solicitacao", sid],
+    });
+  };
+
+  return {
+    itens: listQuery.data ?? [],
+    isLoading: listQuery.isLoading,
+    insertBatch,
+    deleteBySolicitacao,
   };
 }

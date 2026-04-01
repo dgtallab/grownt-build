@@ -7,6 +7,7 @@ import ObraDashboard from "@/pages/ObraDashboard";
 import Etapas from "@/pages/Etapas";
 import Fornecedores from "@/pages/Fornecedores";
 import Financeiro from "@/pages/Financeiro";
+import Compras from "@/pages/Compras";
 import Unauthorized from "@/pages/Unauthorized";
 
 function App() {
@@ -43,6 +44,14 @@ function App() {
           element={
             <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
               <Financeiro />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/obras/:id/compras"
+          element={
+            <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
+              <Compras />
             </ProtectedRoute>
           }
         />

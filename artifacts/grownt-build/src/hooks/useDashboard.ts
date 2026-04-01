@@ -93,7 +93,7 @@ export function useDashboardSolicitacoesPendentes(obraId: string | undefined) {
         .from("solicitacoes_compra")
         .select("id", { count: "exact", head: true })
         .eq("obra_id", obraId!)
-        .in("status", ["PENDENTE", "pendente_financeiro", "pendente_gestor"]);
+        .in("status", ["PENDENTE_FINANCEIRO", "PENDENTE_GESTOR"]);
 
       if (error) throw error;
       return count ?? 0;

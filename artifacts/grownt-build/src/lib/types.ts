@@ -29,10 +29,18 @@ export enum StatusEtapa {
 
 export enum StatusSolicitacao {
   RASCUNHO = "RASCUNHO",
-  PENDENTE = "PENDENTE",
+  PENDENTE_FINANCEIRO = "PENDENTE_FINANCEIRO",
+  PENDENTE_GESTOR = "PENDENTE_GESTOR",
   APROVADA = "APROVADA",
-  REJEITADA = "REJEITADA",
+  RECUSADA_FINANCEIRO = "RECUSADA_FINANCEIRO",
+  RECUSADA_GESTOR = "RECUSADA_GESTOR",
   COMPRADA = "COMPRADA",
+}
+
+export enum Urgencia {
+  NORMAL = "NORMAL",
+  URGENTE = "URGENTE",
+  EMERGENCIAL = "EMERGENCIAL",
 }
 
 export enum TipoLancamento {
@@ -192,11 +200,19 @@ export interface LancamentoFinanceiro {
 export interface SolicitacaoCompra {
   id: string;
   obra_id: string;
+  codigo: string | null;
+  etapa_id: string | null;
   titulo: string;
+  justificativa: string | null;
+  urgencia: Urgencia;
   status: StatusSolicitacao;
+  valor_total: number;
   observacao: string | null;
+  parecer_financeiro: string | null;
+  parecer_gestor: string | null;
   criado_por: string;
-  aprovado_por: string | null;
+  aprovado_financeiro_por: string | null;
+  aprovado_gestor_por: string | null;
   criado_em: string;
   atualizado_em: string;
 }
