@@ -1,0 +1,102 @@
+import { useQuery } from "@tanstack/react-query";
+import { useSupabase } from "@/hooks/useSupabase";
+import type { ResumoObra, DetalheEtapa, AvancoTimeline } from "@/lib/types";
+
+export function useDashboardResumo(obraId: string | undefined) {
+  const supabase = useSupabase();
+
+  return useQuery<ResumoObra | null>({
+    queryKey: ["dashboard-resumo", obraId],
+    enabled: !!obraId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("vw_resumo_obra")
+        .select("*")
+        .eq("id", obraId!)
+        .maybeSingle();
+
+      if (error) throw error;
+      return data as ResumoObra | null;
+    },
+  });
+}
+
+export function useDashboardEtapas(obraId: string | undefined) {
+  const supabase = useSupabase();
+
+  return useQuery<DetalheEtapa[]>({
+    queryKey: ["dashboard-etapas", obraId],
+    enabled: !!obraId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("vw_detalhe_etapas")
+        .select("*")
+        .eq("obra_id", obraId!)
+        .order("ordem", { ascending: true });
+
+      if (error) throw error;
+      return ((data ?? []) as DetalheEtapa[]).map((e) => ({
+        ...e,
+        sub_etapas: e.sub_etapas ?? [],
+      }));
+    },
+  });
+}
+
+export function useDashboardTimeline(obraId: string | undefined) {
+  const supabase = useSupabase();
+
+  return useQuery<AvancoTimeline[]>({
+    queryKey: ["dashboard-timeline", obraId],
+    enabled: !!obraId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("avancos_fisicos")
+        .select(`
+          id,
+          etapa_id,
+          percentual,
+          data_registro,
+          observacao,
+          etapas!inner(nome),
+          perfis_usuario!avancos_fisicos_registrado_por_fkey(nome_exibicao)
+        `)
+        .eq("etapas.obra_id", obraId!)
+        .order("data_registro", { ascending: false })
+        .limit(5);
+
+      if (error) throw error;
+
+      return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+        id: row.id as string,
+        etapa_id: row.etapa_id as string,
+        etapa_nome: ((row.etapas as Record<string, unknown>)?.nome as string) ?? "",
+        percentual: row.percentual as number,
+        data_registro: row.data_registro as string,
+        observacao: (row.observacao as string) ?? null,
+        registrado_por_nome:
+          ((row.perfis_usuario as Record<string, unknown>)?.nome_exibicao as string) ?? "",
+        foto_url: null,
+      }));
+    },
+  });
+}
+
+export function useDashboardSolicitacoesPendentes(obraId: string | undefined) {
+  const supabase = useSupabase();
+
+  return useQuery<number>({
+    queryKey: ["dashboard-solicitacoes-pendentes", obraId],
+    enabled: !!obraId,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from("solicitacoes_compra")
+        .select("id", { count: "exact", head: true })
+        .eq("obra_id", obraId!)
+        .in("status", ["PENDENTE", "pendente_financeiro", "pendente_gestor"]);
+
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+}

@@ -179,4 +179,33 @@ export interface ResumoObra {
   percentual_fisico: number;
   percentual_financeiro: number;
   desvio: number;
+  total_gasto: number | null;
+  engenheiro_responsavel: string | null;
+}
+
+export interface DetalheEtapa {
+  id: string;
+  obra_id: string;
+  codigo_eap: string | null;
+  nome: string;
+  ordem: number;
+  peso: number;
+  status: StatusEtapa;
+  custo_planejado: number;
+  custo_realizado: number;
+  percentual_fisico: number;
+  desvio_valor: number;
+  desvio_percentual: number;
+  sub_etapas: DetalheEtapa[];
+}
+
+export interface AvancoTimeline {
+  id: string;
+  etapa_id: string;
+  etapa_nome: string;
+  percentual: number;
+  data_registro: string;
+  observacao: string | null;
+  registrado_por_nome: string;
+  foto_url: string | null;
 }
