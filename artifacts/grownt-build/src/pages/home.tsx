@@ -12,22 +12,23 @@ function useSupabaseStatus() {
   const [status, setStatus] = useState<SupabaseStatus>("checking");
 
   useEffect(() => {
-    supabase
-      .from("_health_check_dummy")
-      .select("*")
-      .limit(1)
-      .then(({ error }) => {
-        if (error && error.code === "PGRST116") {
-          setStatus("connected");
-        } else if (error && error.message?.includes("fetch")) {
+    async function checkConnection() {
+      try {
+        const { error } = await supabase
+          .from("_health_check_dummy")
+          .select("*")
+          .limit(1);
+
+        if (error && error.message?.includes("fetch")) {
           setStatus("error");
         } else {
           setStatus("connected");
         }
-      })
-      .catch(() => {
+      } catch {
         setStatus("error");
-      });
+      }
+    }
+    checkConnection();
   }, []);
 
   return status;
