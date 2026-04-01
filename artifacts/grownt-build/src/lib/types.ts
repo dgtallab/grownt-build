@@ -1,0 +1,182 @@
+export enum RoleObra {
+  ENGENHEIRO_RESPONSAVEL = "ENGENHEIRO_RESPONSAVEL",
+  MESTRE_DE_OBRAS = "MESTRE_DE_OBRAS",
+  ESTAGIARIO = "ESTAGIARIO",
+  ADMINISTRATIVO = "ADMINISTRATIVO",
+  DIRETOR = "DIRETOR",
+  VISUALIZADOR = "VISUALIZADOR",
+}
+
+export enum StatusObra {
+  PLANEJAMENTO = "PLANEJAMENTO",
+  EM_ANDAMENTO = "EM_ANDAMENTO",
+  PARALISADA = "PARALISADA",
+  CONCLUIDA = "CONCLUIDA",
+}
+
+export enum TipoObra {
+  VERTICAL = "VERTICAL",
+  HORIZONTAL = "HORIZONTAL",
+}
+
+export enum StatusEtapa {
+  NAO_INICIADA = "NAO_INICIADA",
+  EM_ANDAMENTO = "EM_ANDAMENTO",
+  CONCLUIDA = "CONCLUIDA",
+  ATRASADA = "ATRASADA",
+}
+
+export enum StatusSolicitacao {
+  RASCUNHO = "RASCUNHO",
+  PENDENTE = "PENDENTE",
+  APROVADA = "APROVADA",
+  REJEITADA = "REJEITADA",
+  COMPRADA = "COMPRADA",
+}
+
+export enum TipoLancamento {
+  RECEITA = "RECEITA",
+  DESPESA = "DESPESA",
+}
+
+export interface PerfilUsuario {
+  id: string;
+  keycloak_user_id: string;
+  nome_exibicao: string;
+  email: string;
+  avatar_url: string | null;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface Obra {
+  id: string;
+  nome: string;
+  tipo: TipoObra;
+  status: StatusObra;
+  endereco: string | null;
+  cidade: string | null;
+  uf: string | null;
+  area_total_m2: number | null;
+  orcamento_previsto: number | null;
+  data_inicio: string | null;
+  data_previsao_termino: string | null;
+  criado_por: string;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface ObraMembro {
+  id: string;
+  obra_id: string;
+  perfil_usuario_id: string;
+  keycloak_user_id: string;
+  role: RoleObra;
+  ativo: boolean;
+  criado_em: string;
+}
+
+export interface Fornecedor {
+  id: string;
+  obra_id: string;
+  razao_social: string;
+  nome_fantasia: string | null;
+  cnpj: string | null;
+  telefone: string | null;
+  email: string | null;
+  criado_por: string;
+  criado_em: string;
+}
+
+export interface CategoriaDespesa {
+  id: string;
+  nome: string;
+  codigo: string | null;
+  criado_em: string;
+}
+
+export interface Etapa {
+  id: string;
+  obra_id: string;
+  nome: string;
+  descricao: string | null;
+  ordem: number;
+  peso: number;
+  status: StatusEtapa;
+  data_inicio_prevista: string | null;
+  data_fim_prevista: string | null;
+  data_inicio_real: string | null;
+  data_fim_real: string | null;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface AvancoFisico {
+  id: string;
+  etapa_id: string;
+  percentual: number;
+  data_registro: string;
+  observacao: string | null;
+  registrado_por: string;
+  criado_em: string;
+}
+
+export interface AvancoFoto {
+  id: string;
+  avanco_id: string;
+  url: string;
+  legenda: string | null;
+  criado_em: string;
+}
+
+export interface LancamentoFinanceiro {
+  id: string;
+  obra_id: string;
+  tipo: TipoLancamento;
+  categoria_despesa_id: string | null;
+  fornecedor_id: string | null;
+  descricao: string;
+  valor: number;
+  data_competencia: string;
+  data_pagamento: string | null;
+  nota_fiscal: string | null;
+  registrado_por: string;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface SolicitacaoCompra {
+  id: string;
+  obra_id: string;
+  titulo: string;
+  status: StatusSolicitacao;
+  observacao: string | null;
+  criado_por: string;
+  aprovado_por: string | null;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface ItemSolicitacao {
+  id: string;
+  solicitacao_id: string;
+  descricao: string;
+  unidade: string;
+  quantidade: number;
+  valor_estimado: number | null;
+  criado_em: string;
+}
+
+export interface ResumoObra {
+  id: string;
+  nome: string;
+  tipo: TipoObra;
+  status: StatusObra;
+  endereco: string | null;
+  cidade: string | null;
+  uf: string | null;
+  orcamento_previsto: number | null;
+  percentual_fisico: number;
+  percentual_financeiro: number;
+  desvio: number;
+}

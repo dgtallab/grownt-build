@@ -59,9 +59,11 @@ React + Vite web application for the Grownt Build construction project managemen
 - **Auth**: Keycloak SSO via `src/providers/AuthProvider.tsx` — role-based (OBRAS_ADMIN, OBRAS_USUARIO), auto-syncs `perfis_usuario` table in Supabase, token refresh every 20s
 - **Keycloak config**: `src/lib/keycloak.ts` — singleton keycloak-js instance
 - **Supabase**: `src/lib/supabase.ts` — factory function `getSupabaseClient(token)` that injects Keycloak JWT as Bearer token. NO supabase.auth usage.
-- **Hooks**: `src/hooks/useSupabase.ts` — returns authenticated Supabase client from AuthContext
+- **Types**: `src/lib/types.ts` — all entity types (PerfilUsuario, Obra, ObraMembro, Fornecedor, CategoriaDespesa, Etapa, AvancoFisico, AvancoFoto, LancamentoFinanceiro, SolicitacaoCompra, ItemSolicitacao, ResumoObra) and enums (RoleObra, StatusObra, TipoObra, StatusEtapa, StatusSolicitacao, TipoLancamento)
+- **Hooks**: `src/hooks/useSupabase.ts` (auth client), `useObras.ts`, `useEtapas.ts`, `useAvancos.ts`, `useLancamentos.ts`, `useSolicitacoes.ts`, `useFornecedores.ts`, `useCategorias.ts`, `useMembros.ts` — all use TanStack Query + useSupabase(), mutations use perfilId from AuthContext for registrado_por/criado_por
+- **Providers**: `src/providers/ObraContext.tsx` — stores selected obra + user's role in that obra (from obra_membros)
 - **Components**: `src/components/ProtectedRoute.tsx` (role-based route guard), `src/components/LoadingScreen.tsx` (sand bg + pulsing logo)
-- **Pages**: `src/pages/ObraSelecao.tsx` (obra selection), `src/pages/ObraDashboard.tsx` (obra dashboard), `src/pages/Welcome.tsx` (no-roles landing), `src/pages/Unauthorized.tsx` (access denied)
+- **Pages**: `src/pages/ObraSelecao.tsx` (obra grid with progress bars + desvio badges), `src/pages/ObraDashboard.tsx` (obra dashboard), `src/pages/Welcome.tsx` (no-roles landing), `src/pages/Unauthorized.tsx` (access denied)
 - **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/unauthorized` → Unauthorized
 - **Theme**: Navy #1a2437, Orange #f15f38, Sand #dfdecb. Fonts: DM Sans (body) + Bricolage Grotesque (KPIs/display). Pill buttons (rounded-full), rounded-3xl cards.
 - Does NOT use Replit Auth, Replit Database, Supabase Auth, or the shared API server/generated hooks
