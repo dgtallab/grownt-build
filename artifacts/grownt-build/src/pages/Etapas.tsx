@@ -22,7 +22,6 @@ import {
 } from "@/components/ui/select";
 import {
   ArrowLeft,
-  HardHat,
   LogOut,
   Plus,
   ChevronDown,
@@ -764,10 +763,9 @@ function EtapasContent() {
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
+            <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-8 sm:hidden" />
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#1a2437]">
-                <HardHat className="h-4 w-4 text-white" />
-              </div>
+              <img src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`} alt="Grownt" className="h-7 hidden sm:block" />
               <div className="hidden sm:block">
                 <span className="font-bold text-sm text-[#1a2437] tracking-tight">
                   {obra?.nome ?? "Obra"}
@@ -846,7 +844,7 @@ function EtapasContent() {
           <Card className="rounded-3xl shadow-sm">
             <CardContent className="py-12 text-center">
               <div className="mx-auto mb-4 w-14 h-14 rounded-2xl flex items-center justify-center bg-[#dfdecb]">
-                <HardHat className="h-7 w-7 text-[#1a2437]" />
+                <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-7 w-7" />
               </div>
               <p className="text-sm font-medium text-[#1a2437]">
                 Nenhuma etapa cadastrada

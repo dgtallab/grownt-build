@@ -4,7 +4,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { HardHat, LogOut, TrendingUp, TrendingDown, Minus, Loader2 } from "lucide-react";
+import { LogOut, TrendingUp, TrendingDown, Minus, Loader2 } from "lucide-react";
 import { StatusObra, TipoObra } from "@/lib/types";
 import type { ResumoObra } from "@/lib/types";
 
@@ -133,12 +133,8 @@ export default function ObraSelecao() {
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-14 items-center justify-between px-4 max-w-4xl mx-auto">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#1a2437]">
-              <HardHat className="h-4 w-4 text-white" />
-            </div>
-            <span className="font-bold text-lg text-[#1a2437] tracking-tight">
-              Grownt Build
-            </span>
+            <img src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`} alt="Grownt" className="h-7 hidden sm:block" />
+            <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-8 sm:hidden" />
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted-foreground hidden sm:inline">
@@ -194,7 +190,7 @@ export default function ObraSelecao() {
           <Card className="rounded-3xl shadow-sm" data-testid="empty-obras">
             <CardContent className="py-12 text-center">
               <div className="mx-auto mb-4 w-14 h-14 rounded-2xl flex items-center justify-center bg-[#dfdecb]">
-                <HardHat className="h-7 w-7 text-[#1a2437]" />
+                <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-7 w-7" />
               </div>
               <p className="text-sm font-medium text-[#1a2437]">
                 Nenhuma obra encontrada

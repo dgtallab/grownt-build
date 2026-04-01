@@ -1,5 +1,3 @@
-import { HardHat } from "lucide-react";
-
 export default function LoadingScreen() {
   return (
     <div
@@ -8,12 +6,11 @@ export default function LoadingScreen() {
       data-testid="loading-screen"
     >
       <div className="animate-pulse">
-        <div
-          className="w-16 h-16 rounded-2xl flex items-center justify-center"
-          style={{ backgroundColor: "#1a2437" }}
-        >
-          <HardHat className="h-8 w-8 text-white" />
-        </div>
+        <img
+          src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`}
+          alt="Grownt"
+          className="h-10"
+        />
       </div>
       <p
         className="text-sm font-medium tracking-wide"

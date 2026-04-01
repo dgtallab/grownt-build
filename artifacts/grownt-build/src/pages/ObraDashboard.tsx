@@ -21,7 +21,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
-  HardHat,
   LogOut,
   Loader2,
   ChevronDown,
@@ -378,14 +377,8 @@ function DashboardContent() {
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#1a2437]">
-                <HardHat className="h-4 w-4 text-white" />
-              </div>
-              <span className="font-bold text-lg text-[#1a2437] tracking-tight hidden sm:inline">
-                Grownt Build
-              </span>
-            </div>
+            <img src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`} alt="Grownt" className="h-7 hidden sm:block" />
+            <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-8 sm:hidden" />
           </div>
           <Button
             variant="ghost"

@@ -71,9 +71,7 @@ export default function DesignPreview() {
     <div className="min-h-[100dvh] bg-grownt-sand">
       <header className="sticky top-0 z-50 w-full border-b bg-grownt-sand/95 backdrop-blur">
         <div className="container flex h-14 items-center px-4 max-w-7xl mx-auto gap-3">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-grownt-navy">
-            <HardHat className="h-4 w-4 text-white" />
-          </div>
+          <img src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`} alt="Grownt" className="h-7" />
           <span className="font-bold text-lg text-grownt-navy tracking-tight">
             Design Preview
           </span>

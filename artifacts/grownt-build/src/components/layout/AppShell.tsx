@@ -9,7 +9,6 @@ import {
   Users,
   LogOut,
   Menu,
-  HardHat,
 } from "lucide-react";
 import { useAuth } from "@/providers/AuthProvider";
 
@@ -41,10 +40,11 @@ function DesktopSidebar({ obraId }: { obraId: string | undefined }) {
   return (
     <aside className="hidden lg:flex flex-col w-[280px] min-h-[100dvh] bg-grownt-navy text-white fixed left-0 top-0 z-40">
       <div className="p-6 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-white/10">
-          <HardHat className="h-5 w-5 text-grownt-orange" />
-        </div>
-        <span className="font-bold text-lg tracking-tight">Grownt Build</span>
+        <img
+          src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`}
+          alt="Grownt"
+          className="h-8"
+        />
       </div>
 
       <nav className="flex-1 px-3 py-2 space-y-1">

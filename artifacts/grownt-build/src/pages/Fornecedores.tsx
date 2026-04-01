@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/select";
 import {
   ArrowLeft,
-  HardHat,
   LogOut,
   Plus,
   Search,
