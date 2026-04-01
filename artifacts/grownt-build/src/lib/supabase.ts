@@ -1,11 +1,14 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-export function getSupabaseClient(token: string): SupabaseClient {
-  return createClient(
+let cachedClient: SupabaseClient | null = null;
+
+export function getSupabaseClient(_token?: string): SupabaseClient {
+  if (cachedClient) return cachedClient;
+
+  cachedClient = createClient(
     import.meta.env.VITE_SUPABASE_URL,
     import.meta.env.VITE_SUPABASE_ANON_KEY,
     {
-      global: { headers: { Authorization: `Bearer ${token}` } },
       auth: {
         persistSession: false,
         autoRefreshToken: false,
@@ -13,4 +16,6 @@ export function getSupabaseClient(token: string): SupabaseClient {
       },
     }
   );
+
+  return cachedClient;
 }
