@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import ObraSelecao from "@/pages/ObraSelecao";
 import ObraDashboard from "@/pages/ObraDashboard";
+import Etapas from "@/pages/Etapas";
 import Unauthorized from "@/pages/Unauthorized";
 
 function App() {
@@ -24,6 +25,14 @@ function App() {
           element={
             <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
               <ObraDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/obras/:id/etapas"
+          element={
+            <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
+              <Etapas />
             </ProtectedRoute>
           }
         />

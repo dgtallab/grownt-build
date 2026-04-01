@@ -64,8 +64,9 @@ React + Vite web application for the Grownt Build construction project managemen
 - **Providers**: `src/providers/ObraContext.tsx` — stores selected obra + user's role in that obra (from obra_membros)
 - **Components**: `src/components/ProtectedRoute.tsx` (role-based route guard), `src/components/LoadingScreen.tsx` (sand bg + pulsing logo)
 - **Dashboard hooks**: `src/hooks/useDashboard.ts` — useDashboardResumo (vw_resumo_obra), useDashboardEtapas (vw_detalhe_etapas sorted by desvio), useDashboardTimeline (avancos_fisicos JOIN etapas+perfis LIMIT 5), useDashboardSolicitacoesPendentes (count pending)
-- **Pages**: `src/pages/ObraSelecao.tsx` (obra grid with progress bars + desvio badges), `src/pages/ObraDashboard.tsx` (full dashboard: KPIs w/ progress rings, Recharts bar chart, etapas table/mobile cards, timeline, pending solicitations badge), `src/pages/Welcome.tsx` (no-roles landing), `src/pages/Unauthorized.tsx` (access denied)
-- **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/unauthorized` → Unauthorized
+- **Templates**: `src/lib/templates-etapas.ts` — Vertical Comercial (17 root etapas) and Horizontal Residencial (10 root etapas) templates with full hierarchy
+- **Pages**: `src/pages/ObraSelecao.tsx` (obra grid), `src/pages/ObraDashboard.tsx` (full dashboard), `src/pages/Etapas.tsx` (hierarchical etapas with edit/create/import-template), `src/pages/Welcome.tsx`, `src/pages/Unauthorized.tsx`
+- **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/obras/:id/etapas` → Etapas, `/unauthorized` → Unauthorized
 - **Theme**: Navy #1a2437, Orange #f15f38, Sand #dfdecb. Fonts: DM Sans (body) + Bricolage Grotesque (KPIs/display). Pill buttons (rounded-full), rounded-3xl cards.
 - Does NOT use Replit Auth, Replit Database, Supabase Auth, or the shared API server/generated hooks
 - Environment variables (VITE_ prefixed, shared): VITE_KEYCLOAK_URL, VITE_KEYCLOAK_REALM, VITE_KEYCLOAK_CLIENT_ID, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY

@@ -2,6 +2,36 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSupabase } from "@/hooks/useSupabase";
 import type { Etapa } from "@/lib/types";
 
+export interface EtapaNode extends Etapa {
+  children: EtapaNode[];
+}
+
+function buildTree(flat: Etapa[]): EtapaNode[] {
+  const map = new Map<string, EtapaNode>();
+  const roots: EtapaNode[] = [];
+
+  for (const e of flat) {
+    map.set(e.id, { ...e, children: [] });
+  }
+
+  for (const e of flat) {
+    const node = map.get(e.id)!;
+    if (e.etapa_pai_id && map.has(e.etapa_pai_id)) {
+      map.get(e.etapa_pai_id)!.children.push(node);
+    } else {
+      roots.push(node);
+    }
+  }
+
+  const sortByOrdem = (a: EtapaNode, b: EtapaNode) => a.ordem - b.ordem;
+  roots.sort(sortByOrdem);
+  for (const node of map.values()) {
+    node.children.sort(sortByOrdem);
+  }
+
+  return roots;
+}
+
 export function useEtapas(obraId: string | undefined) {
   const supabase = useSupabase();
   const queryClient = useQueryClient();
@@ -20,6 +50,10 @@ export function useEtapas(obraId: string | undefined) {
       return (data ?? []) as Etapa[];
     },
   });
+
+  const tree = buildTree(listQuery.data ?? []);
+
+  const rootWeightSum = tree.reduce((sum, e) => sum + (e.peso ?? 0), 0);
 
   const createMutation = useMutation({
     mutationFn: async (input: Omit<Etapa, "id" | "criado_em" | "atualizado_em">) => {
@@ -71,10 +105,15 @@ export function useEtapas(obraId: string | undefined) {
 
   return {
     etapas: listQuery.data ?? [],
+    tree,
+    rootWeightSum,
     isLoading: listQuery.isLoading,
     error: listQuery.error,
     create: createMutation.mutateAsync,
+    isCreating: createMutation.isPending,
     update: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
     importTemplate: importTemplateMutation.mutateAsync,
+    isImporting: importTemplateMutation.isPending,
   };
 }

@@ -98,10 +98,16 @@ export interface CategoriaDespesa {
 export interface Etapa {
   id: string;
   obra_id: string;
+  etapa_pai_id: string | null;
+  codigo_eap: string | null;
   nome: string;
   descricao: string | null;
   ordem: number;
   peso: number;
+  custo_planejado: number;
+  unidade: string | null;
+  quantidade: number | null;
+  responsavel_id: string | null;
   status: StatusEtapa;
   data_inicio_prevista: string | null;
   data_fim_prevista: string | null;
