@@ -9,6 +9,7 @@ import Fornecedores from "@/pages/Fornecedores";
 import Financeiro from "@/pages/Financeiro";
 import Compras from "@/pages/Compras";
 import GanttPage from "@/pages/Gantt";
+import DesignPreview from "@/pages/DesignPreview";
 import Unauthorized from "@/pages/Unauthorized";
 
 function App() {
@@ -72,6 +73,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/design-preview" element={<DesignPreview />} />
         <Route path="/unauthorized" element={<Unauthorized />} />
       </Routes>
       <Toaster />

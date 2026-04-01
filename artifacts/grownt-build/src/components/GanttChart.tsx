@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Gantt from "frappe-gantt";
 import type { Task } from "frappe-gantt";
-import "frappe-gantt/dist/frappe-gantt.css";
+import "../../node_modules/frappe-gantt/dist/frappe-gantt.css";
 
 type ViewMode = "Day" | "Week" | "Month";
 

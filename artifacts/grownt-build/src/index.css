@@ -5,6 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-grownt-orange: #f15f38;
+  --color-grownt-navy: #1a2437;
+  --color-grownt-sand: #dfdecb;
+  --color-grownt-white: #ffffff;
+  --color-grownt-black: #000000;
+  --color-grownt-slate: #697480;
+  --color-grownt-silver: #b8c9d3;
+  --color-grownt-ice: #99c5c8;
+
+  --color-status-success: #22c55e;
+  --color-status-warning: #f59e0b;
+  --color-status-danger: #ef4444;
+
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-border: hsl(var(--border));
@@ -67,6 +80,14 @@
 }
 
 :root {
+  --grownt-orange: #f15f38;
+  --grownt-navy: #1a2437;
+  --grownt-sand: #dfdecb;
+  --grownt-slate: #697480;
+  --grownt-silver: #b8c9d3;
+  --grownt-ice: #99c5c8;
+  --grownt-gradient: linear-gradient(135deg, #ef4130, #faa634);
+
   --button-outline: rgba(0,0,0, .10);
   --badge-outline: rgba(0,0,0, .05);
   --opaque-button-border-intensity: -8;
@@ -149,8 +170,47 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'DM Sans', sans-serif;
+    background-color: #dfdecb;
+    color: #1a2437;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    color: #1a2437;
+  }
+
+  h2, h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    color: #1a2437;
+  }
+}
+
+.font-kpi {
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+}
+
+.glass-solid {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+}
+
+.bg-grownt-gradient {
+  background: linear-gradient(135deg, #ef4130, #faa634);
 }
 
 .gantt-nao-iniciada .bar {

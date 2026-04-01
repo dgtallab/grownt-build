@@ -1,0 +1,218 @@
+Configure o design system completo deste projeto React + Vite + Tailwind + shadcn/ui.
+
+═══════════════════════════════════════
+IDENTIDADE VISUAL: GROWNT
+═══════════════════════════════════════
+
+A Grownt é uma empresa de inovação. A identidade é moderna, sofisticada e humana.
+Três pilares visuais obrigatórios:
+1. GLASSMORPHISM: cards e painéis de destaque usam fundo semi-transparente com blur
+2. DESIGN FLAT LIMPO: conteúdo, botões e texto são flat, limpos, com espaço generoso
+3. FORMAS ORGÂNICAS: todos os elementos têm cantos arredondados, sensação de fluidez
+
+═══════════════════════════════════════
+FONTES (Google Fonts)
+═══════════════════════════════════════
+
+Importar no index.html:
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
+
+- DM Sans: fonte principal para TUDO (títulos, corpo, labels, menus)
+  * H1: DM Sans Black, uppercase, cor Navy
+  * H2/H3: DM Sans Medium, cor Navy
+  * Corpo: DM Sans Regular, cor Navy ou Slate para textos secundários
+  * Labels/Menus: DM Sans Medium, cor Navy
+
+- Bricolage Grotesque: APENAS para números de destaque (KPIs, valores monetários grandes)
+  * Usar peso Bold ou Semibold
+  * Aplicar em: percentuais de avanço, valores em R$, contadores
+
+═══════════════════════════════════════
+PALETA DE CORES
+═══════════════════════════════════════
+
+Configurar no tailwind.config.ts:
+
+colors: {
+  grownt: {
+    orange: '#f15f38',      // Ações primárias: botões, links, ícones de ação, estado ativo
+    navy: '#1a2437',        // Textos principais: títulos, parágrafos, labels
+    sand: '#dfdecb',        // Fundo principal da aplicação (substitui branco puro)
+    white: '#ffffff',       // Texto sobre fundo escuro, bordas glassmorphism
+    black: '#000000',       // Usar com moderação
+    slate: '#697480',       // Textos secundários, placeholders, divisórias
+    silver: '#b8c9d3',      // Inputs desabilitados, divisórias sutis
+    ice: '#99c5c8',         // Alertas informativos, tags de status secundárias
+  },
+  // Cores semânticas mapeadas para a paleta
+  status: {
+    success: '#22c55e',
+    warning: '#f59e0b',
+    danger: '#ef4444',
+  }
+}
+
+Gradiente principal (usar em CTAs de alto impacto e elementos decorativos):
+De #ef4130 para #faa634 (da esquerda para direita)
+Classe Tailwind custom: bg-grownt-gradient
+
+═══════════════════════════════════════
+CSS GLOBAL (index.css)
+═══════════════════════════════════════
+
+Adicionar ao index.css junto com as diretivas do Tailwind:
+
+:root {
+  --grownt-orange: #f15f38;
+  --grownt-navy: #1a2437;
+  --grownt-sand: #dfdecb;
+  --grownt-slate: #697480;
+  --grownt-silver: #b8c9d3;
+  --grownt-ice: #99c5c8;
+  --grownt-gradient: linear-gradient(135deg, #ef4130, #faa634);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: #dfdecb;
+  color: #1a2437;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-kpi {
+  font-family: 'Bricolage Grotesque', sans-serif;
+}
+
+/* Glassmorphism base */
+.glass {
+  background: rgba(255, 255, 255, 0.20);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+}
+
+/* Glassmorphism sólido (cards sobre fundo Sand) */
+.glass-solid {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.50);
+}
+
+/* Gradient */
+.bg-grownt-gradient {
+  background: linear-gradient(135deg, #ef4130, #faa634);
+}
+
+═══════════════════════════════════════
+COMPONENTES
+═══════════════════════════════════════
+
+BOTÕES:
+- Primário: fundo orange (#f15f38), texto branco, rounded-full (pill shape),
+  hover: brightness-110. Padding: px-6 py-3.
+  Classe: bg-grownt-orange text-white rounded-full hover:brightness-110
+- Primário Gradiente (CTAs de alto impacto): bg-grownt-gradient text-white rounded-full
+- Secundário: borda orange, fundo transparente, texto orange, rounded-full.
+  Classe: border-2 border-grownt-orange text-grownt-orange rounded-full hover:bg-grownt-orange hover:text-white
+- Destructivo: fundo status-danger, texto branco, rounded-full.
+- Desabilitado: fundo silver, texto slate, cursor-not-allowed.
+
+CARDS:
+- Border radius: rounded-3xl (24px)
+- Shadow: shadow-sm
+- Fundo: glass-solid (branco 80% com blur) para cards sobre fundo Sand
+- Fundo alternativo: bg-white para cards dentro de containers já com glass
+- Padding: p-6
+- Hover: shadow-md transition-shadow
+
+INPUTS:
+- Border: border border-grownt-silver
+- Focus: focus:border-grownt-orange focus:ring-2 focus:ring-grownt-orange/20
+- Border radius: rounded-xl
+- Placeholder: text-grownt-slate
+- Background: bg-white
+
+BADGES/TAGS:
+- Status: rounded-full px-3 py-1 text-xs font-medium
+  * Em andamento: bg-grownt-ice/20 text-grownt-navy
+  * Concluído: bg-status-success/10 text-status-success
+  * Atrasado: bg-status-danger/10 text-status-danger
+  * Pendente: bg-status-warning/10 text-status-warning
+
+SIDEBAR (desktop):
+- Fundo: bg-grownt-navy
+- Texto menu: text-white/70, hover: text-white bg-white/10 rounded-xl
+- Item ativo: text-white bg-white/10 rounded-xl
+- Logo Grownt no topo
+
+BOTTOM NAV (mobile):
+- Fundo: glass-solid (branco com blur) + borda topo sutil
+- Ícones: text-grownt-slate, ativo: text-grownt-orange
+- 5 itens máximo
+- Safe area padding no bottom (iPhone notch)
+
+TABELA:
+- Header: bg-grownt-navy/5 text-grownt-navy font-medium uppercase text-xs
+- Rows: hover:bg-grownt-orange/5
+- Bordas: border-b border-grownt-silver/30
+- Texto: text-grownt-navy (principal), text-grownt-slate (secundário)
+
+KPIs:
+- Valor numérico: font-kpi text-4xl font-bold
+- Label: text-sm text-grownt-slate font-medium uppercase tracking-wide
+- Container: card com glass-solid, padding generoso
+- Progress rings: stroke orange para físico, stroke navy para financeiro
+
+ÍCONES:
+- Biblioteca: Lucide React
+- Estilo: outline (o padrão do Lucide)
+- Tamanho: 20px (menus), 24px (ações), 40px (destaques)
+- Cor ações: text-grownt-orange
+- Cor navegação: text-grownt-navy ou text-grownt-slate
+
+═══════════════════════════════════════
+ASSETS
+═══════════════════════════════════════
+
+- Favicon: public/favicon.png (símbolo "ö" da Grownt, laranja sobre fundo escuro)
+  Configurar no index.html: <link rel="icon" type="image/png" href="/favicon.png">
+- Logo: public/assets/logo-grownt.png (logotipo horizontal "grownt")
+  Usar na sidebar (desktop) e na tela de loading
+  Altura recomendada: 32px na sidebar, 40px na tela de loading
+
+═══════════════════════════════════════
+LAYOUT RESPONSIVO
+═══════════════════════════════════════
+
+- Mobile (< 768px): Bottom navigation, conteúdo full-width, cards empilhados
+- Tablet (768-1024px): Sidebar colapsável, grid 2 colunas
+- Desktop (> 1024px): Sidebar fixa 280px, conteúdo principal em grid fluido
+
+Breakpoints padrão Tailwind (sm, md, lg, xl).
+
+═══════════════════════════════════════
+O QUE CRIAR AGORA
+═══════════════════════════════════════
+
+1. Configurar tailwind.config.ts com todas as cores e fontes
+2. Criar index.css com variáveis CSS, classes utilitárias (glass, glass-solid, font-kpi, bg-grownt-gradient)
+3. Configurar index.html com fontes Google Fonts e favicon
+4. Criar componente src/components/layout/AppShell.tsx:
+   - Desktop: sidebar navy à esquerda (280px) + área de conteúdo com fundo Sand
+   - Mobile: conteúdo full-width + bottom navigation
+   - Sidebar: logo Grownt no topo, menu com ícones Lucide, nome do usuário no bottom
+   - Bottom nav: 5 tabs com ícones (Dashboard, Etapas, Financeiro, Compras, Menu)
+5. Criar componente src/components/layout/PageHeader.tsx:
+   - Título H1 (DM Sans Black, uppercase, navy), subtítulo opcional, breadcrumb
+6. Criar componente src/components/ui/KpiCard.tsx:
+   - Valor em Bricolage Grotesque bold 4xl, label em DM Sans uppercase xs slate
+   - Container glass-solid rounded-3xl
+   - Prop para cor do progress ring (orange ou navy)
+7. Criar componente src/components/ui/StatusBadge.tsx:
+   - Badges coloridos por status (em_andamento, concluida, atrasada, pendente, etc)
+8. Criar tela src/pages/DesignPreview.tsx com todos os componentes renderizados
+   para validação visual (botões, cards, inputs, badges, KPIs, tabela)
+
+Após criar, a rota /design-preview deve mostrar todos os componentes lado a lado
+para eu validar a identidade visual antes de construir as features.
