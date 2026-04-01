@@ -1,11 +1,41 @@
+import { useState, useEffect } from "react";
 import { useKeycloak } from "@/hooks/use-keycloak";
+import { supabase } from "@/lib/supabase";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, CheckCircle2, Clock, AlertTriangle, ArrowRight } from "lucide-react";
+import { Plus, CheckCircle2, Clock, AlertTriangle, ArrowRight, Database } from "lucide-react";
+
+type SupabaseStatus = "checking" | "connected" | "error";
+
+function useSupabaseStatus() {
+  const [status, setStatus] = useState<SupabaseStatus>("checking");
+
+  useEffect(() => {
+    supabase
+      .from("_health_check_dummy")
+      .select("*")
+      .limit(1)
+      .then(({ error }) => {
+        if (error && error.code === "PGRST116") {
+          setStatus("connected");
+        } else if (error && error.message?.includes("fetch")) {
+          setStatus("error");
+        } else {
+          setStatus("connected");
+        }
+      })
+      .catch(() => {
+        setStatus("error");
+      });
+  }, []);
+
+  return status;
+}
 
 export default function Home() {
   const { userName } = useKeycloak();
+  const supabaseStatus = useSupabaseStatus();
 
   const activeProjects = [
     {
@@ -78,6 +108,22 @@ export default function Home() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="border-dashed">
+        <CardContent className="flex items-center gap-3 py-3">
+          <Database className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium">Supabase</span>
+          {supabaseStatus === "checking" && (
+            <Badge variant="secondary" data-testid="status-supabase">Checking...</Badge>
+          )}
+          {supabaseStatus === "connected" && (
+            <Badge variant="default" className="bg-green-600 hover:bg-green-600" data-testid="status-supabase">Connected</Badge>
+          )}
+          {supabaseStatus === "error" && (
+            <Badge variant="destructive" data-testid="status-supabase">Connection Error</Badge>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">

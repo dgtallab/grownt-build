@@ -1,4 +1,5 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
+import type { ComponentType } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,7 +11,12 @@ import AppShell from "@/components/layout/app-shell";
 
 const queryClient = new QueryClient();
 
-function ProtectedRoute({ component: Component, ...rest }: any) {
+interface ProtectedRouteProps {
+  path: string;
+  component: ComponentType;
+}
+
+function ProtectedRoute({ component: Component, path }: ProtectedRouteProps) {
   const { authenticated, login } = useKeycloak();
 
   if (!authenticated) {
@@ -18,7 +24,7 @@ function ProtectedRoute({ component: Component, ...rest }: any) {
     return null;
   }
 
-  return <Route {...rest} component={Component} />;
+  return <Route path={path} component={Component} />;
 }
 
 function Router() {
