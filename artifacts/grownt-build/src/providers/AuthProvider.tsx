@@ -100,14 +100,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSupabaseClient(sb);
 
           if (hasSystemRole(userRoles)) {
-            const sub = keycloak.tokenParsed?.sub ?? "";
-            const name =
-              (keycloak.tokenParsed?.name as string) ??
-              (keycloak.tokenParsed?.preferred_username as string) ??
-              "";
-            const email = (keycloak.tokenParsed?.email as string) ?? "";
-            const id = await syncPerfil(sb, sub, name, email);
-            setPerfilId(id);
+            try {
+              const sub = keycloak.tokenParsed?.sub ?? "";
+              const name =
+                (keycloak.tokenParsed?.name as string) ??
+                (keycloak.tokenParsed?.preferred_username as string) ??
+                "";
+              const email = (keycloak.tokenParsed?.email as string) ?? "";
+              const id = await syncPerfil(sb, sub, name, email);
+              setPerfilId(id);
+            } catch (e) {
+              console.warn("syncPerfil failed (non-blocking):", e);
+            }
           }
         }
         setLoading(false);
