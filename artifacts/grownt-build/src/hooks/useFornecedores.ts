@@ -62,11 +62,29 @@ export function useFornecedores(obraId: string | undefined) {
     },
   });
 
+  const checkCnpjExists = async (cnpj: string, excludeId?: string): Promise<boolean> => {
+    const digits = cnpj.replace(/\D/g, "");
+    if (!digits) return false;
+    let query = supabase
+      .from("fornecedores")
+      .select("id")
+      .eq("obra_id", obraId!)
+      .eq("cnpj", digits);
+    if (excludeId) {
+      query = query.neq("id", excludeId);
+    }
+    const { data } = await query;
+    return (data ?? []).length > 0;
+  };
+
   return {
     fornecedores: listQuery.data ?? [],
     isLoading: listQuery.isLoading,
     error: listQuery.error,
     create: createMutation.mutateAsync,
+    isCreating: createMutation.isPending,
     update: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
+    checkCnpjExists,
   };
 }

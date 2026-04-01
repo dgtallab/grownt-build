@@ -65,8 +65,10 @@ React + Vite web application for the Grownt Build construction project managemen
 - **Components**: `src/components/ProtectedRoute.tsx` (role-based route guard), `src/components/LoadingScreen.tsx` (sand bg + pulsing logo)
 - **Dashboard hooks**: `src/hooks/useDashboard.ts` — useDashboardResumo (vw_resumo_obra), useDashboardEtapas (vw_detalhe_etapas sorted by desvio), useDashboardTimeline (avancos_fisicos JOIN etapas+perfis LIMIT 5), useDashboardSolicitacoesPendentes (count pending)
 - **Templates**: `src/lib/templates-etapas.ts` — Vertical Comercial (17 root etapas) and Horizontal Residencial (10 root etapas) templates with full hierarchy
-- **Pages**: `src/pages/ObraSelecao.tsx` (obra grid), `src/pages/ObraDashboard.tsx` (full dashboard), `src/pages/Etapas.tsx` (hierarchical etapas with edit/create/import-template), `src/pages/Welcome.tsx`, `src/pages/Unauthorized.tsx`
-- **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/obras/:id/etapas` → Etapas, `/unauthorized` → Unauthorized
+- **Utilities**: `src/lib/cnpj.ts` — CNPJ/CPF formatting, check-digit validation, phone formatting
+- **Pages**: `src/pages/ObraSelecao.tsx` (obra grid), `src/pages/ObraDashboard.tsx` (full dashboard), `src/pages/Etapas.tsx` (hierarchical etapas with edit/create/import-template), `src/pages/Fornecedores.tsx` (CRUD table with search, CNPJ validation, bank data), `src/pages/Financeiro.tsx` (lancamentos table with filters/pagination/totals, recurrence, inline fornecedor), `src/pages/Welcome.tsx`, `src/pages/Unauthorized.tsx`
+- **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/obras/:id/etapas` → Etapas, `/obras/:id/financeiro` → Financeiro (hidden if FISCAL role), `/fornecedores` → Fornecedores, `/unauthorized` → Unauthorized
+- **Enums added**: TipoFornecedor, FormaPagamento, StatusPagamento, RoleObra.FISCAL
 - **Theme**: Navy #1a2437, Orange #f15f38, Sand #dfdecb. Fonts: DM Sans (body) + Bricolage Grotesque (KPIs/display). Pill buttons (rounded-full), rounded-3xl cards.
 - Does NOT use Replit Auth, Replit Database, Supabase Auth, or the shared API server/generated hooks
 - Environment variables (VITE_ prefixed, shared): VITE_KEYCLOAK_URL, VITE_KEYCLOAK_REALM, VITE_KEYCLOAK_CLIENT_ID, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY

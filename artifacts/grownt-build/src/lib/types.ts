@@ -5,6 +5,7 @@ export enum RoleObra {
   ADMINISTRATIVO = "ADMINISTRATIVO",
   DIRETOR = "DIRETOR",
   VISUALIZADOR = "VISUALIZADOR",
+  FISCAL = "FISCAL",
 }
 
 export enum StatusObra {
@@ -76,14 +77,44 @@ export interface ObraMembro {
   criado_em: string;
 }
 
+export enum TipoFornecedor {
+  MATERIAL = "MATERIAL",
+  SERVICO = "SERVICO",
+  MAO_DE_OBRA = "MAO_DE_OBRA",
+  MISTO = "MISTO",
+}
+
+export enum FormaPagamento {
+  PIX = "PIX",
+  BOLETO = "BOLETO",
+  TRANSFERENCIA = "TRANSFERENCIA",
+  CARTAO = "CARTAO",
+  DINHEIRO = "DINHEIRO",
+  CHEQUE = "CHEQUE",
+}
+
+export enum StatusPagamento {
+  PENDENTE = "PENDENTE",
+  PAGO = "PAGO",
+  CANCELADO = "CANCELADO",
+  ATRASADO = "ATRASADO",
+}
+
 export interface Fornecedor {
   id: string;
   obra_id: string;
   razao_social: string;
   nome_fantasia: string | null;
   cnpj: string | null;
+  tipo: TipoFornecedor;
   telefone: string | null;
   email: string | null;
+  endereco: string | null;
+  banco: string | null;
+  agencia: string | null;
+  conta: string | null;
+  chave_pix: string | null;
+  observacoes: string | null;
   criado_por: string;
   criado_em: string;
 }
@@ -92,6 +123,7 @@ export interface CategoriaDespesa {
   id: string;
   nome: string;
   codigo: string | null;
+  tipo_categoria: string | null;
   criado_em: string;
 }
 
@@ -138,14 +170,20 @@ export interface AvancoFoto {
 export interface LancamentoFinanceiro {
   id: string;
   obra_id: string;
+  etapa_id: string | null;
   tipo: TipoLancamento;
   categoria_despesa_id: string | null;
   fornecedor_id: string | null;
   descricao: string;
+  valor_bruto: number;
+  desconto: number;
   valor: number;
   data_competencia: string;
   data_pagamento: string | null;
+  forma_pagamento: FormaPagamento | null;
+  status_pagamento: StatusPagamento;
   nota_fiscal: string | null;
+  lancamento_origem_id: string | null;
   registrado_por: string;
   criado_em: string;
   atualizado_em: string;

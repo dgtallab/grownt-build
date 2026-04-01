@@ -44,6 +44,23 @@ export function useLancamentos(obraId: string | undefined) {
     },
   });
 
+  const createBatch = async (
+    inputs: Omit<LancamentoFinanceiro, "id" | "criado_em" | "atualizado_em" | "registrado_por">[]
+  ) => {
+    if (!perfilId) throw new Error("Perfil do usuario nao encontrado");
+
+    const rows = inputs.map((input) => ({ ...input, registrado_por: perfilId }));
+    const { data, error } = await supabase
+      .from("lancamentos_financeiros")
+      .insert(rows)
+      .select();
+
+    if (error) throw error;
+    queryClient.invalidateQueries({ queryKey: ["lancamentos", obraId] });
+    queryClient.invalidateQueries({ queryKey: ["obras"] });
+    return data as LancamentoFinanceiro[];
+  };
+
   const updateMutation = useMutation({
     mutationFn: async (
       { id, ...updates }: Partial<LancamentoFinanceiro> & { id: string }
@@ -69,6 +86,9 @@ export function useLancamentos(obraId: string | undefined) {
     isLoading: listQuery.isLoading,
     error: listQuery.error,
     create: createMutation.mutateAsync,
+    isCreating: createMutation.isPending,
+    createBatch,
     update: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
   };
 }

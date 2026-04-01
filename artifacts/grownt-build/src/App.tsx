@@ -5,6 +5,8 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import ObraSelecao from "@/pages/ObraSelecao";
 import ObraDashboard from "@/pages/ObraDashboard";
 import Etapas from "@/pages/Etapas";
+import Fornecedores from "@/pages/Fornecedores";
+import Financeiro from "@/pages/Financeiro";
 import Unauthorized from "@/pages/Unauthorized";
 
 function App() {
@@ -33,6 +35,22 @@ function App() {
           element={
             <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
               <Etapas />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/obras/:id/financeiro"
+          element={
+            <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
+              <Financeiro />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/fornecedores"
+          element={
+            <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
+              <Fornecedores />
             </ProtectedRoute>
           }
         />
