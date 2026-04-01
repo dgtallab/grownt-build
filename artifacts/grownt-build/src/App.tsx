@@ -8,6 +8,7 @@ import Etapas from "@/pages/Etapas";
 import Fornecedores from "@/pages/Fornecedores";
 import Financeiro from "@/pages/Financeiro";
 import Compras from "@/pages/Compras";
+import GanttPage from "@/pages/Gantt";
 import Unauthorized from "@/pages/Unauthorized";
 
 function App() {
@@ -52,6 +53,14 @@ function App() {
           element={
             <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
               <Compras />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/obras/:id/gantt"
+          element={
+            <ProtectedRoute roles={["OBRAS_ADMIN", "OBRAS_USUARIO"]}>
+              <GanttPage />
             </ProtectedRoute>
           }
         />

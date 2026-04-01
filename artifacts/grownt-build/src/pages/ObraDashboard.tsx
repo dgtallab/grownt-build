@@ -3,6 +3,10 @@ import { useParams, useNavigate } from "react-router-dom";
 import {
   BarChart,
   Bar,
+  LineChart,
+  Line,
+  Area,
+  AreaChart,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -10,6 +14,7 @@ import {
   Legend,
   ResponsiveContainer,
   Cell,
+  ReferenceLine,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +41,7 @@ import {
   useDashboardTimeline,
   useDashboardSolicitacoesPendentes,
 } from "@/hooks/useDashboard";
+import { useCurvaS } from "@/hooks/useCurvaS";
 import { StatusObra, StatusEtapa, RoleObra } from "@/lib/types";
 import type { DetalheEtapa, AvancoTimeline } from "@/lib/types";
 import { format } from "date-fns";
@@ -324,6 +330,7 @@ function DashboardContent() {
   const { data: etapas, isLoading: loadingEtapas } = useDashboardEtapas(id);
   const { data: timeline } = useDashboardTimeline(id);
   const { data: solicitacoesPendentes } = useDashboardSolicitacoesPendentes(id);
+  const { data: curvaS } = useCurvaS(id);
 
   const isGestor =
     roleObra === RoleObra.ENGENHEIRO_RESPONSAVEL ||
@@ -528,6 +535,88 @@ function DashboardContent() {
                     ))}
                   </Bar>
                 </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        )}
+
+        {curvaS && curvaS.length > 1 && (
+          <Card className="rounded-3xl shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-semibold text-[#1a2437]">
+                Curva S
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-2 pb-4">
+              <ResponsiveContainer width="100%" height={280}>
+                <AreaChart data={curvaS}>
+                  <defs>
+                    <linearGradient id="desvioFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#f15f38" stopOpacity={0.15} />
+                      <stop offset="95%" stopColor="#f15f38" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#dfdecb" />
+                  <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
+                  <YAxis
+                    tick={{ fontSize: 11 }}
+                    domain={[0, "auto"]}
+                    tickFormatter={(v: number) => `${v}%`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: "12px",
+                      border: "1px solid #dfdecb",
+                      fontSize: "12px",
+                    }}
+                    formatter={(value: number, name: string) => {
+                      if (name === "bandUpper" || name === "bandLower") return [null, null];
+                      return [
+                        `${value.toFixed(1)}%`,
+                        name === "fisicoAcumulado" ? "Fisico" : "Financeiro",
+                      ];
+                    }}
+                    labelFormatter={(label: string) => `Mes: ${label}`}
+                  />
+                  <Legend
+                    wrapperStyle={{ fontSize: "11px" }}
+                    payload={[
+                      { value: "% Fisico Acumulado", type: "line", color: "#1a2437" },
+                      { value: "% Financeiro Acumulado", type: "line", color: "#f15f38" },
+                    ]}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="bandUpper"
+                    stroke="none"
+                    fill="url(#desvioFill)"
+                    fillOpacity={1}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="bandLower"
+                    stroke="none"
+                    fill="hsl(var(--background))"
+                    fillOpacity={1}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="fisicoAcumulado"
+                    stroke="#1a2437"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: "#1a2437" }}
+                    activeDot={{ r: 5 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="financeiroAcumulado"
+                    stroke="#f15f38"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: "#f15f38" }}
+                    activeDot={{ r: 5 }}
+                    strokeDasharray="6 3"
+                  />
+                </AreaChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>

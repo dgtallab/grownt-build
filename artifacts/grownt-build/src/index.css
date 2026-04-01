@@ -153,6 +153,56 @@
   }
 }
 
+.gantt-nao-iniciada .bar {
+  fill: #9ca3af !important;
+}
+.gantt-nao-iniciada .bar-progress {
+  fill: #6b7280 !important;
+}
+.gantt-em-andamento .bar {
+  fill: #2a3a57 !important;
+}
+.gantt-em-andamento .bar-progress {
+  fill: #1a2437 !important;
+}
+.gantt-atencao .bar {
+  fill: #fbbf24 !important;
+}
+.gantt-atencao .bar-progress {
+  fill: #f59e0b !important;
+}
+.gantt-atrasada .bar {
+  fill: #f87171 !important;
+}
+.gantt-atrasada .bar-progress {
+  fill: #ef4444 !important;
+}
+.gantt-concluida .bar {
+  fill: #34d399 !important;
+}
+.gantt-concluida .bar-progress {
+  fill: #10b981 !important;
+}
+
+.gantt-container .gantt .grid-header {
+  fill: #f8f7f2;
+}
+.gantt-container .gantt .grid-row {
+  fill: transparent;
+}
+.gantt-container .gantt .grid-row:nth-child(even) {
+  fill: #faf9f5;
+}
+.gantt-container .gantt .today-highlight {
+  fill: rgba(241, 95, 56, 0.08);
+}
+.gantt-container .gantt .bar-wrapper {
+  cursor: default !important;
+}
+.gantt-container .gantt .handle-group {
+  display: none !important;
+}
+
 @layer utilities {
   input[type="search"]::-webkit-search-cancel-button {
     @apply hidden;

@@ -66,13 +66,15 @@ React + Vite web application for the Grownt Build construction project managemen
 - **Dashboard hooks**: `src/hooks/useDashboard.ts` — useDashboardResumo (vw_resumo_obra), useDashboardEtapas (vw_detalhe_etapas sorted by desvio), useDashboardTimeline (avancos_fisicos JOIN etapas+perfis LIMIT 5), useDashboardSolicitacoesPendentes (count pending)
 - **Templates**: `src/lib/templates-etapas.ts` — Vertical Comercial (17 root etapas) and Horizontal Residencial (10 root etapas) templates with full hierarchy
 - **Utilities**: `src/lib/cnpj.ts` — CNPJ/CPF formatting, check-digit validation, phone formatting
-- **Pages**: `src/pages/ObraSelecao.tsx` (obra grid), `src/pages/ObraDashboard.tsx` (full dashboard), `src/pages/Etapas.tsx` (hierarchical etapas with edit/create/import-template), `src/pages/Fornecedores.tsx` (CRUD table with search, CNPJ validation, bank data), `src/pages/Financeiro.tsx` (lancamentos table with filters/pagination/totals, recurrence, inline fornecedor), `src/pages/Welcome.tsx`, `src/pages/Unauthorized.tsx`
-- **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/obras/:id/etapas` → Etapas, `/obras/:id/financeiro` → Financeiro (hidden if FISCAL role), `/obras/:id/compras` → Compras (solicitações), `/fornecedores` → Fornecedores, `/unauthorized` → Unauthorized
+- **Pages**: `src/pages/ObraSelecao.tsx` (obra grid), `src/pages/ObraDashboard.tsx` (full dashboard + Curva S chart), `src/pages/Etapas.tsx` (hierarchical etapas with edit/create/import-template), `src/pages/Fornecedores.tsx` (CRUD table with search, CNPJ validation, bank data), `src/pages/Financeiro.tsx` (lancamentos table with filters/pagination/totals, recurrence, inline fornecedor), `src/pages/Gantt.tsx` (frappe-gantt Gantt chart, read-only, color-coded by status/delay), `src/pages/Welcome.tsx`, `src/pages/Unauthorized.tsx`
+- **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/obras/:id/etapas` → Etapas, `/obras/:id/financeiro` → Financeiro (hidden if FISCAL role), `/obras/:id/compras` → Compras (solicitações), `/obras/:id/gantt` → Gantt (cronograma), `/fornecedores` → Fornecedores, `/unauthorized` → Unauthorized
+- **Components**: `src/components/GanttChart.tsx` (React wrapper for frappe-gantt, read-only, zoom Day/Week/Month)
+- **Hooks**: `src/hooks/useCurvaS.ts` (monthly accumulated % fisico + % financeiro for Curva S chart)
 - **Enums added**: TipoFornecedor, FormaPagamento, StatusPagamento, RoleObra.FISCAL, Urgencia, StatusSolicitacao (RASCUNHO→PENDENTE_FINANCEIRO→PENDENTE_GESTOR→APROVADA|RECUSADA_FINANCEIRO|RECUSADA_GESTOR|COMPRADA)
 - **Theme**: Navy #1a2437, Orange #f15f38, Sand #dfdecb. Fonts: DM Sans (body) + Bricolage Grotesque (KPIs/display). Pill buttons (rounded-full), rounded-3xl cards.
 - Does NOT use Replit Auth, Replit Database, Supabase Auth, or the shared API server/generated hooks
 - Environment variables (VITE_ prefixed, shared): VITE_KEYCLOAK_URL, VITE_KEYCLOAK_REALM, VITE_KEYCLOAK_CLIENT_ID, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
-- Dependencies: `keycloak-js`, `@supabase/supabase-js`, `react-router-dom`, `@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod`, `recharts`, `lucide-react`, `date-fns`
+- Dependencies: `keycloak-js`, `@supabase/supabase-js`, `react-router-dom`, `@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod`, `recharts`, `lucide-react`, `date-fns`, `frappe-gantt`
 - `pnpm --filter @workspace/grownt-build run dev` — run the dev server
 
 ### `artifacts/api-server` (`@workspace/api-server`)
