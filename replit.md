@@ -52,17 +52,21 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 ### `artifacts/grownt-build` (`@workspace/grownt-build`)
 
-React + Vite web application for the Grownt Build construction project management platform.
+React + Vite web application for the Grownt Build construction project management platform. Portuguese (pt-BR) UI.
 
-- Entry: `src/main.tsx` → `src/App.tsx`
-- Authentication: Keycloak SSO via `src/hooks/use-keycloak.tsx` (KeycloakProvider + useKeycloak hook)
-- Data: Supabase client at `src/lib/supabase.ts`
-- App shell: `src/components/layout/app-shell.tsx` — header with nav, user info, logout
-- Pages: `src/pages/home.tsx` (dashboard), `src/pages/not-found.tsx` (404)
-- Does NOT use the shared API server or generated hooks — connects directly to Keycloak and Supabase
-- Keycloak config: `src/lib/keycloak.ts`
+- **Entry**: `src/main.tsx` → BrowserRouter > AuthProvider > QueryClientProvider > App
+- **Routing**: react-router-dom (NOT wouter)
+- **Auth**: Keycloak SSO via `src/providers/AuthProvider.tsx` — role-based (OBRAS_ADMIN, OBRAS_USUARIO), auto-syncs `perfis_usuario` table in Supabase, token refresh every 20s
+- **Keycloak config**: `src/lib/keycloak.ts` — singleton keycloak-js instance
+- **Supabase**: `src/lib/supabase.ts` — factory function `getSupabaseClient(token)` that injects Keycloak JWT as Bearer token. NO supabase.auth usage.
+- **Hooks**: `src/hooks/useSupabase.ts` — returns authenticated Supabase client from AuthContext
+- **Components**: `src/components/ProtectedRoute.tsx` (role-based route guard), `src/components/LoadingScreen.tsx` (sand bg + pulsing logo)
+- **Pages**: `src/pages/ObraSelecao.tsx` (obra selection), `src/pages/ObraDashboard.tsx` (obra dashboard), `src/pages/Welcome.tsx` (no-roles landing), `src/pages/Unauthorized.tsx` (access denied)
+- **Routes**: `/` → redirect `/obras`, `/obras` → ObraSelecao, `/obras/:id/dashboard` → ObraDashboard, `/unauthorized` → Unauthorized
+- **Theme**: Navy #1a2437, Orange #f15f38, Sand #dfdecb. Fonts: DM Sans (body) + Bricolage Grotesque (KPIs/display). Pill buttons (rounded-full), rounded-3xl cards.
+- Does NOT use Replit Auth, Replit Database, Supabase Auth, or the shared API server/generated hooks
 - Environment variables (VITE_ prefixed, shared): VITE_KEYCLOAK_URL, VITE_KEYCLOAK_REALM, VITE_KEYCLOAK_CLIENT_ID, VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
-- Dependencies: `keycloak-js`, `@supabase/supabase-js`
+- Dependencies: `keycloak-js`, `@supabase/supabase-js`, `react-router-dom`, `@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod`, `recharts`, `lucide-react`, `date-fns`
 - `pnpm --filter @workspace/grownt-build run dev` — run the dev server
 
 ### `artifacts/api-server` (`@workspace/api-server`)

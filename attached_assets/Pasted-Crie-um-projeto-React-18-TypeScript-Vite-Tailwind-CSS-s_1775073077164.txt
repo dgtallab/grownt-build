@@ -1,0 +1,95 @@
+Crie um projeto React 18 + TypeScript + Vite + Tailwind CSS + shadcn/ui.
+
+══════════════════════════════════════════════════
+REGRAS ABSOLUTAS (respeitar em TODOS os prompts):
+══════════════════════════════════════════════════
+- NÃO use Replit Database. Backend é Supabase externo.
+- NÃO use Replit Auth.
+- NÃO use Supabase Auth. Nunca importar auth-helpers. Nunca chamar supabase.auth.*
+- Autenticação é 100% Keycloak via biblioteca keycloak-js.
+- Supabase é PostgreSQL puro. Todas as chamadas injetam JWT Keycloak como Bearer.
+- Idioma: Português do Brasil.
+- Design: mobile-first, responsivo.
+- Cores: Navy #1a2437, Orange #f15f38, Sand #dfdecb, Success #22c55e, Warning #f59e0b, Danger #ef4444.
+- Fonte body: DM Sans. Fonte KPIs: Bricolage Grotesque.
+- Botões: pill-shaped (rounded-full). Cards: rounded-3xl shadow-sm.
+
+══════════════════════
+DEPENDÊNCIAS:
+══════════════════════
+npm install keycloak-js @supabase/supabase-js @tanstack/react-query react-router-dom react-hook-form @hookform/resolvers zod recharts lucide-react date-fns
+
+══════════════════════
+CRIAR ESTES ARQUIVOS:
+══════════════════════
+
+src/lib/keycloak.ts:
+---
+import Keycloak from 'keycloak-js'
+const keycloak = new Keycloak({
+  url: import.meta.env.VITE_KEYCLOAK_URL,
+  realm: import.meta.env.VITE_KEYCLOAK_REALM,
+  clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID,
+})
+export default keycloak
+---
+
+src/lib/supabase.ts:
+---
+import { createClient, SupabaseClient } from '@supabase/supabase-js'
+export function getSupabaseClient(token: string): SupabaseClient {
+  return createClient(
+    import.meta.env.VITE_SUPABASE_URL,
+    import.meta.env.VITE_SUPABASE_ANON_KEY,
+    {
+      global: { headers: { Authorization: `Bearer ${token}` } },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    }
+  )
+}
+---
+
+src/providers/AuthProvider.tsx:
+Criar AuthProvider que:
+1. Inicializa keycloak com { onLoad: 'login-required', checkLoginIframe: false, pkceMethod: 'S256' }
+2. Extrai roles de tokenParsed.resource_access['grownt-build'].roles (client) com fallback para realm_access.roles
+3. SYSTEM_ROLES = ['OBRAS_ADMIN', 'OBRAS_USUARIO']
+4. Cria Supabase client via getSupabaseClient(keycloak.token)
+5. Auto-sync: no primeiro login, cria/atualiza registro em tabela 'perfis_usuario' (campos: keycloak_user_id = sub, nome_exibicao, email)
+6. Expõe: perfilId (UUID do perfis_usuario), keycloakSub, isAdmin, roles, hasRole(), supabase, logout
+7. Token refresh: setInterval 20s com keycloak.updateToken(30). Recria Supabase client a cada refresh.
+8. Se refresh falha: keycloak.login() para forçar novo login.
+
+src/hooks/useSupabase.ts:
+Hook que retorna supabase client do AuthContext. Throw se null.
+
+src/components/ProtectedRoute.tsx:
+- Se loading: mostrar LoadingScreen
+- Se autenticado mas sem SYSTEM_ROLES: mostrar WelcomePage
+- Se sem role necessária da rota: redirect /unauthorized
+- Se OK: renderizar children
+
+src/components/LoadingScreen.tsx:
+Tela de loading com fundo Sand, logo pulsando, texto "Autenticando..."
+
+src/pages/Welcome.tsx:
+Para usuários sem roles. Mostra nome/email do Keycloak, botão Sair, mensagem para contatar admin.
+
+src/main.tsx:
+BrowserRouter > AuthProvider > QueryClientProvider > App
+
+Rotas iniciais:
+/ → redirect /obras
+/obras → ProtectedRoute roles=['OBRAS_ADMIN','OBRAS_USUARIO'] → Placeholder "Seleção de Obra"
+/obras/:id/dashboard → ProtectedRoute → Placeholder "Dashboard"
+/unauthorized → página de acesso negado
+
+Após criar, testar: app deve redirecionar para Keycloak, autenticar, e mostrar placeholder de Seleção de Obra.
+```
+
+**Teste após WEB-01:**
+- [ ] App redireciona para Keycloak
+- [ ] Após login, mostra placeholder "Seleção de Obra"
+- [ ] Console não mostra erros
+- [ ] Buscar no código: nenhuma referência a `supabase.auth` ou `Replit`
+- [ ] perfis_usuario criado no Supabase (verificar no Table Editor)
