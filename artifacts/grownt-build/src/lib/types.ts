@@ -236,9 +236,9 @@ export interface ResumoObra {
   cidade: string | null;
   uf: string | null;
   orcamento_previsto: number | null;
-  percentual_fisico: number;
-  percentual_financeiro: number;
-  desvio: number;
+  percentual_fisico: number | null;
+  percentual_financeiro: number | null;
+  desvio: number | null;
   total_gasto: number | null;
   engenheiro_responsavel: string | null;
 }

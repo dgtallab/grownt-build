@@ -189,7 +189,7 @@ function EtapaRow({ etapa, level = 0 }: { etapa: DetalheEtapa; level?: number })
         <td className="px-3 py-2.5 text-sm font-medium">{etapa.nome}</td>
         <td className="px-3 py-2.5 text-xs text-right font-mono">{formatBRL(etapa.custo_planejado)}</td>
         <td className="px-3 py-2.5 text-xs text-right font-mono">{formatBRL(etapa.custo_realizado)}</td>
-        <td className="px-3 py-2.5 text-xs text-right">{etapa.percentual_fisico.toFixed(1)}%</td>
+        <td className="px-3 py-2.5 text-xs text-right">{(etapa.percentual_fisico ?? 0).toFixed(1)}%</td>
         <td className={`px-3 py-2.5 text-xs text-right font-semibold ${desvioColor(absDesvio)}`}>
           {formatBRL(etapa.desvio_valor)}
         </td>
@@ -247,7 +247,7 @@ function EtapaMobileCard({ etapa }: { etapa: DetalheEtapa }) {
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Fisico</span>
-              <span>{etapa.percentual_fisico.toFixed(1)}%</span>
+              <span>{(etapa.percentual_fisico ?? 0).toFixed(1)}%</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Desvio</span>
@@ -299,7 +299,7 @@ function TimelineCard({ avanco }: { avanco: AvancoTimeline }) {
               className="text-lg font-bold text-[#1a2437]"
               style={{ fontFamily: "var(--app-font-display)" }}
             >
-              {avanco.percentual.toFixed(1)}%
+              {(avanco.percentual ?? 0).toFixed(1)}%
             </span>
           </div>
           <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
@@ -565,7 +565,7 @@ function DashboardContent() {
                     formatter={(value: number, name: string) => {
                       if (name === "bandUpper" || name === "bandLower") return [null, null];
                       return [
-                        `${value.toFixed(1)}%`,
+                        `${(value ?? 0).toFixed(1)}%`,
                         name === "fisicoAcumulado" ? "Fisico" : "Financeiro",
                       ];
                     }}

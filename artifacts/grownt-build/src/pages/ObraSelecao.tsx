@@ -32,14 +32,15 @@ function tipoLabel(tipo: TipoObra): string {
   return tipo === TipoObra.VERTICAL ? "Vertical" : "Horizontal";
 }
 
-function desvioInfo(desvio: number) {
-  if (desvio > 5) {
-    return { label: `+${desvio.toFixed(1)}%`, color: "bg-red-100 text-red-700", icon: TrendingUp };
+function desvioInfo(desvio: number | null | undefined) {
+  const val = desvio ?? 0;
+  if (val > 5) {
+    return { label: `+${val.toFixed(1)}%`, color: "bg-red-100 text-red-700", icon: TrendingUp };
   }
-  if (desvio < -5) {
-    return { label: `${desvio.toFixed(1)}%`, color: "bg-emerald-100 text-emerald-700", icon: TrendingDown };
+  if (val < -5) {
+    return { label: `${val.toFixed(1)}%`, color: "bg-emerald-100 text-emerald-700", icon: TrendingDown };
   }
-  return { label: `${desvio.toFixed(1)}%`, color: "bg-gray-100 text-gray-600", icon: Minus };
+  return { label: `${val.toFixed(1)}%`, color: "bg-gray-100 text-gray-600", icon: Minus };
 }
 
 function ObraCard({ obra }: { obra: ResumoObra }) {
@@ -81,14 +82,14 @@ function ObraCard({ obra }: { obra: ResumoObra }) {
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground font-medium">Fisico</span>
             <span className="font-semibold text-[#1a2437]" style={{ fontFamily: "var(--app-font-display)" }}>
-              {obra.percentual_fisico.toFixed(1)}%
+              {(obra.percentual_fisico ?? 0).toFixed(1)}%
             </span>
           </div>
           <div className="h-2 w-full bg-[#dfdecb] rounded-full overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
-                width: `${Math.min(obra.percentual_fisico, 100)}%`,
+                width: `${Math.min(obra.percentual_fisico ?? 0, 100)}%`,
                 backgroundColor: "#1a2437",
               }}
             />
@@ -99,14 +100,14 @@ function ObraCard({ obra }: { obra: ResumoObra }) {
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground font-medium">Financeiro</span>
             <span className="font-semibold text-[#f15f38]" style={{ fontFamily: "var(--app-font-display)" }}>
-              {obra.percentual_financeiro.toFixed(1)}%
+              {(obra.percentual_financeiro ?? 0).toFixed(1)}%
             </span>
           </div>
           <div className="h-2 w-full bg-[#dfdecb] rounded-full overflow-hidden">
             <div
               className="h-full rounded-full transition-all duration-500"
               style={{
-                width: `${Math.min(obra.percentual_financeiro, 100)}%`,
+                width: `${Math.min(obra.percentual_financeiro ?? 0, 100)}%`,
                 backgroundColor: "#f15f38",
               }}
             />
