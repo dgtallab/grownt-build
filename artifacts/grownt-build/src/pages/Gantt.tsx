@@ -78,33 +78,7 @@ function GanttContent() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center justify-between px-4 max-w-7xl mx-auto">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => navigate(`/obras/${id}/dashboard`)}
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <img src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`} alt="Grownt" className="h-7 hidden sm:block" />
-            <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-8 sm:hidden" />
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => logout()}
-            className="h-8 w-8"
-            title="Sair"
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
-        </div>
-      </header>
-
+    <div className="bg-background min-h-full">
       <main className="container max-w-7xl mx-auto px-4 py-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">

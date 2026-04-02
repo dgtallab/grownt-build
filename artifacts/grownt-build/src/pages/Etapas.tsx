@@ -750,44 +750,7 @@ function EtapasContent() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-background">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center justify-between px-4 max-w-6xl mx-auto">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => navigate(`/obras/${id}/dashboard`)}
-              data-testid="button-back"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-8 sm:hidden" />
-            <div className="flex items-center gap-2">
-              <img src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`} alt="Grownt" className="h-7 hidden sm:block" />
-              <div className="hidden sm:block">
-                <span className="font-bold text-sm text-[#1a2437] tracking-tight">
-                  {obra?.nome ?? "Obra"}
-                </span>
-                <span className="text-xs text-muted-foreground ml-2">
-                  Etapas
-                </span>
-              </div>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => logout()}
-            className="h-8 w-8"
-            title="Sair"
-          >
-            <LogOut className="h-4 w-4" />
-          </Button>
-        </div>
-      </header>
-
+    <div className="bg-background min-h-full">
       <main className="container max-w-6xl mx-auto px-4 py-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

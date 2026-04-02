@@ -127,34 +127,9 @@ function ObraCard({ obra }: { obra: ResumoObra }) {
 
 export default function ObraSelecao() {
   const { data: obras, isLoading, error } = useObras();
-  const { userName, logout } = useAuth();
 
   return (
-    <div className="min-h-[100dvh] bg-background">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-14 items-center justify-between px-4 max-w-4xl mx-auto">
-          <div className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}assets/logo-grownt.png`} alt="Grownt" className="h-7 hidden sm:block" />
-            <img src={`${import.meta.env.BASE_URL}favicon.png`} alt="Grownt" className="h-8 sm:hidden" />
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground hidden sm:inline">
-              {userName}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => logout()}
-              className="h-8 w-8"
-              data-testid="button-logout"
-              title="Sair"
-            >
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </header>
-
+    <div className="bg-background min-h-full">
       <main className="container max-w-4xl mx-auto px-4 py-6">
         <div className="mb-6">
           <h1
