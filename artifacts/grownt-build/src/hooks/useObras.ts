@@ -64,19 +64,49 @@ export function useCreateObra() {
         tipo: input.tipo.toLowerCase(),
         status: "planejamento",
       };
-      if (input.endereco) payload.endereco = input.endereco;
-      if (input.cidade) payload.cidade = input.cidade;
-      if (input.uf) payload.uf = input.uf;
-      if (input.area_total_m2) payload.area_total_m2 = input.area_total_m2;
-      if (input.orcamento_previsto) payload.orcamento_previsto = input.orcamento_previsto;
-      if (input.data_inicio) payload.data_inicio = input.data_inicio;
-      if (input.data_previsao_termino) payload.data_previsao_termino = input.data_previsao_termino;
 
-      const { data, error } = await supabase
+      const optionalFields: Array<[string, unknown]> = [
+        ["endereco", input.endereco],
+        ["cidade", input.cidade],
+        ["uf", input.uf],
+        ["area_total_m2", input.area_total_m2],
+        ["orcamento_previsto", input.orcamento_previsto],
+        ["orcamento_total_planejado", input.orcamento_previsto],
+        ["data_inicio", input.data_inicio],
+        ["data_previsao_termino", input.data_previsao_termino],
+      ];
+
+      for (const [key, value] of optionalFields) {
+        if (value !== undefined && value !== null && value !== "") {
+          payload[key] = value;
+        }
+      }
+
+      let result = await supabase
         .from("obras")
         .insert(payload)
         .select()
         .single();
+
+      if (result.error?.message?.includes("schema cache")) {
+        const safePayload: Record<string, unknown> = {
+          nome: payload.nome,
+          tipo: payload.tipo,
+          status: payload.status,
+        };
+        const safeFields = ["endereco", "cidade", "area_total_m2", "orcamento_previsto",
+          "orcamento_total_planejado", "data_inicio", "data_previsao_termino"];
+        for (const key of safeFields) {
+          if (payload[key] !== undefined) safePayload[key] = payload[key];
+        }
+        result = await supabase
+          .from("obras")
+          .insert(safePayload)
+          .select()
+          .single();
+      }
+
+      const { data, error } = result;
 
       if (error) throw error;
       return data as Obra;
