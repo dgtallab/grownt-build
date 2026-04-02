@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSupabase } from "@/hooks/useSupabase";
 import type { ResumoObra, Obra } from "@/lib/types";
 
@@ -23,6 +23,18 @@ function normalizeResumo(row: Record<string, unknown>): ResumoObra {
 
 export { normalizeResumo };
 
+export interface CreateObraInput {
+  nome: string;
+  tipo: string;
+  endereco?: string;
+  cidade?: string;
+  uf?: string;
+  area_total_m2?: number;
+  orcamento_previsto?: number;
+  data_inicio?: string;
+  data_previsao_termino?: string;
+}
+
 export function useObras() {
   const supabase = useSupabase();
 
@@ -39,6 +51,40 @@ export function useObras() {
   });
 
   return listQuery;
+}
+
+export function useCreateObra() {
+  const supabase = useSupabase();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (input: CreateObraInput) => {
+      const payload: Record<string, unknown> = {
+        nome: input.nome,
+        tipo: input.tipo.toLowerCase(),
+        status: "planejamento",
+      };
+      if (input.endereco) payload.endereco = input.endereco;
+      if (input.cidade) payload.cidade = input.cidade;
+      if (input.uf) payload.uf = input.uf;
+      if (input.area_total_m2) payload.area_total_m2 = input.area_total_m2;
+      if (input.orcamento_previsto) payload.orcamento_previsto = input.orcamento_previsto;
+      if (input.data_inicio) payload.data_inicio = input.data_inicio;
+      if (input.data_previsao_termino) payload.data_previsao_termino = input.data_previsao_termino;
+
+      const { data, error } = await supabase
+        .from("obras")
+        .insert(payload)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data as Obra;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["obras"] });
+    },
+  });
 }
 
 export function useObraById(id: string | undefined) {
