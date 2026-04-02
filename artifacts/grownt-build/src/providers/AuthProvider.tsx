@@ -51,11 +51,16 @@ async function syncPerfil(
   name: string,
   email: string
 ): Promise<string | null> {
-  const { data: existing } = await sb
+  const { data: existing, error: selectErr } = await sb
     .from("perfis_usuario")
     .select("id")
     .eq("keycloak_user_id", sub)
     .maybeSingle();
+
+  if (selectErr) {
+    console.warn("syncPerfil select failed:", selectErr.message);
+    return null;
+  }
 
   if (existing) {
     await sb
@@ -65,11 +70,16 @@ async function syncPerfil(
     return existing.id as string;
   }
 
-  const { data: inserted } = await sb
+  const { data: inserted, error: insertErr } = await sb
     .from("perfis_usuario")
     .insert({ keycloak_user_id: sub, nome_exibicao: name, email })
     .select("id")
     .single();
+
+  if (insertErr) {
+    console.warn("syncPerfil insert failed:", insertErr.message);
+    return null;
+  }
 
   return inserted ? (inserted.id as string) : null;
 }
@@ -84,6 +94,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     keycloak
       .init({
         onLoad: "login-required",
@@ -91,12 +103,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         pkceMethod: "S256",
       })
       .then(async (auth) => {
+        if (cancelled) return;
+
         setAuthenticated(auth);
         if (auth && keycloak.token) {
           const userRoles = extractRoles();
           setRoles(userRoles);
 
-          const sb = getSupabaseClient(keycloak.token);
+          const sb = getSupabaseClient();
           setSupabaseClient(sb);
 
           if (hasSystemRole(userRoles)) {
@@ -108,26 +122,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 "";
               const email = (keycloak.tokenParsed?.email as string) ?? "";
               const id = await syncPerfil(sb, sub, name, email);
-              setPerfilId(id);
+              if (!cancelled) setPerfilId(id);
             } catch (e) {
               console.warn("syncPerfil failed (non-blocking):", e);
             }
           }
         }
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       })
       .catch((err) => {
         console.error("Keycloak init failed", err);
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       });
 
     intervalRef.current = setInterval(() => {
       keycloak
         .updateToken(30)
         .then((refreshed) => {
-          if (refreshed && keycloak.token) {
-            const sb = getSupabaseClient(keycloak.token);
-            setSupabaseClient(sb);
+          if (refreshed) {
             setRoles(extractRoles());
           }
         })
@@ -137,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, 20_000);
 
     return () => {
+      cancelled = true;
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, []);
