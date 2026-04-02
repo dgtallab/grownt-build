@@ -1,24 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSupabase } from "@/hooks/useSupabase";
+import { normalizeResumo } from "@/hooks/useObras";
 import type { ResumoObra, DetalheEtapa, AvancoTimeline } from "@/lib/types";
-
-function normalizeResumo(row: Record<string, unknown>): ResumoObra {
-  return {
-    id: (row.id ?? row.obra_id ?? "") as string,
-    nome: (row.nome ?? "") as string,
-    tipo: (String(row.tipo ?? "").toUpperCase()) as ResumoObra["tipo"],
-    status: (String(row.status ?? "").toUpperCase()) as ResumoObra["status"],
-    endereco: (row.endereco ?? null) as string | null,
-    cidade: (row.cidade ?? null) as string | null,
-    uf: (row.uf ?? null) as string | null,
-    orcamento_previsto: (row.orcamento_previsto ?? null) as number | null,
-    percentual_fisico: (row.percentual_fisico ?? null) as number | null,
-    percentual_financeiro: (row.percentual_financeiro ?? null) as number | null,
-    desvio: (row.desvio ?? null) as number | null,
-    total_gasto: (row.total_gasto ?? null) as number | null,
-    engenheiro_responsavel: (row.engenheiro_responsavel ?? null) as string | null,
-  };
-}
 
 export function useDashboardResumo(obraId: string | undefined) {
   const supabase = useSupabase();
@@ -27,21 +10,11 @@ export function useDashboardResumo(obraId: string | undefined) {
     queryKey: ["dashboard-resumo", obraId],
     enabled: !!obraId,
     queryFn: async () => {
-      let { data, error } = await supabase
+      const { data, error } = await supabase
         .from("vw_resumo_obra")
         .select("*")
-        .eq("id", obraId!)
+        .eq("obra_id", obraId!)
         .maybeSingle();
-
-      if (!data && !error) {
-        const fallback = await supabase
-          .from("vw_resumo_obra")
-          .select("*")
-          .eq("obra_id", obraId!)
-          .maybeSingle();
-        data = fallback.data;
-        error = fallback.error;
-      }
 
       if (error) throw error;
       if (!data) return null;
@@ -66,10 +39,10 @@ export function useDashboardEtapas(obraId: string | undefined) {
       if (error) throw error;
       return ((data ?? []) as Record<string, unknown>[]).map((e) => ({
         ...(e as unknown as DetalheEtapa),
-        status: String(e.status ?? "").toUpperCase() as DetalheEtapa["status"],
+        status: String(e.status ?? "NAO_INICIADA").toUpperCase() as DetalheEtapa["status"],
         sub_etapas: ((e.sub_etapas ?? []) as Record<string, unknown>[]).map((s) => ({
           ...(s as unknown as DetalheEtapa),
-          status: String(s.status ?? "").toUpperCase() as DetalheEtapa["status"],
+          status: String(s.status ?? "NAO_INICIADA").toUpperCase() as DetalheEtapa["status"],
         })),
       }));
     },

@@ -3,15 +3,16 @@ import { useSupabase } from "@/hooks/useSupabase";
 import type { ResumoObra, Obra } from "@/lib/types";
 
 function normalizeResumo(row: Record<string, unknown>): ResumoObra {
+  const id = (row.obra_id ?? row.id ?? "") as string;
   return {
-    id: (row.id ?? row.obra_id ?? "") as string,
+    id,
     nome: (row.nome ?? "") as string,
-    tipo: (String(row.tipo ?? "").toUpperCase()) as ResumoObra["tipo"],
-    status: (String(row.status ?? "").toUpperCase()) as ResumoObra["status"],
+    tipo: row.tipo ? (String(row.tipo).toUpperCase() as ResumoObra["tipo"]) : ("VERTICAL" as ResumoObra["tipo"]),
+    status: (String(row.status ?? "PLANEJAMENTO").toUpperCase()) as ResumoObra["status"],
     endereco: (row.endereco ?? null) as string | null,
     cidade: (row.cidade ?? null) as string | null,
     uf: (row.uf ?? null) as string | null,
-    orcamento_previsto: (row.orcamento_previsto ?? null) as number | null,
+    orcamento_previsto: (row.orcamento_previsto ?? row.orcamento_total_planejado ?? null) as number | null,
     percentual_fisico: (row.percentual_fisico ?? null) as number | null,
     percentual_financeiro: (row.percentual_financeiro ?? null) as number | null,
     desvio: (row.desvio ?? null) as number | null,
@@ -19,6 +20,8 @@ function normalizeResumo(row: Record<string, unknown>): ResumoObra {
     engenheiro_responsavel: (row.engenheiro_responsavel ?? null) as string | null,
   };
 }
+
+export { normalizeResumo };
 
 export function useObras() {
   const supabase = useSupabase();
@@ -31,12 +34,7 @@ export function useObras() {
         .select("*");
 
       if (error) throw error;
-      const rows = data ?? [];
-      if (rows.length > 0) {
-        console.log("[useObras] raw columns:", Object.keys(rows[0]));
-        console.log("[useObras] raw first row:", JSON.stringify(rows[0]));
-      }
-      return rows.map((row) => normalizeResumo(row as Record<string, unknown>));
+      return (data ?? []).map((row) => normalizeResumo(row as Record<string, unknown>));
     },
   });
 
@@ -62,8 +60,8 @@ export function useObraById(id: string | undefined) {
       const row = data as Record<string, unknown>;
       return {
         ...row,
-        tipo: String(row.tipo ?? "").toUpperCase(),
-        status: String(row.status ?? "").toUpperCase(),
+        tipo: String(row.tipo ?? "VERTICAL").toUpperCase(),
+        status: String(row.status ?? "PLANEJAMENTO").toUpperCase(),
       } as Obra;
     },
   });
