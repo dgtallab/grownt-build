@@ -31,7 +31,12 @@ export function useObras() {
         .select("*");
 
       if (error) throw error;
-      return (data ?? []).map((row) => normalizeResumo(row as Record<string, unknown>));
+      const rows = data ?? [];
+      if (rows.length > 0) {
+        console.log("[useObras] raw columns:", Object.keys(rows[0]));
+        console.log("[useObras] raw first row:", JSON.stringify(rows[0]));
+      }
+      return rows.map((row) => normalizeResumo(row as Record<string, unknown>));
     },
   });
 

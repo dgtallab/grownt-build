@@ -108,6 +108,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuthenticated(auth);
         if (auth && keycloak.token) {
           const userRoles = extractRoles();
+          console.log("[Auth] tokenParsed.resource_access:", JSON.stringify(keycloak.tokenParsed?.resource_access));
+          console.log("[Auth] tokenParsed.realm_access:", JSON.stringify(keycloak.tokenParsed?.realm_access));
+          console.log("[Auth] extracted roles:", userRoles);
           setRoles(userRoles);
 
           const sb = getSupabaseClient();
