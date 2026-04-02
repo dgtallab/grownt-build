@@ -58,21 +58,34 @@ export interface PerfilUsuario {
   atualizado_em: string;
 }
 
+export enum SubtipoObra {
+  RESIDENCIAL = "RESIDENCIAL",
+  COMERCIAL = "COMERCIAL",
+  INDUSTRIAL = "INDUSTRIAL",
+  INFRAESTRUTURA = "INFRAESTRUTURA",
+  MISTO = "MISTO",
+}
+
 export interface Obra {
   id: string;
   nome: string;
   tipo: TipoObra;
+  subtipo: SubtipoObra;
   status: StatusObra;
   endereco: string | null;
   cidade: string | null;
-  uf: string | null;
+  estado: string | null;
   area_total_m2: number | null;
-  orcamento_previsto: number | null;
-  data_inicio: string | null;
-  data_previsao_termino: string | null;
-  criado_por: string;
-  criado_em: string;
-  atualizado_em: string;
+  num_unidades: number | null;
+  num_pavimentos: number | null;
+  cnpj_spe: string | null;
+  engenheiro_responsavel_id: string | null;
+  orcamento_total_planejado: number;
+  data_inicio_prevista: string | null;
+  data_fim_prevista: string | null;
+  data_inicio_real: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ObraMembro {
@@ -234,8 +247,8 @@ export interface ResumoObra {
   status: StatusObra;
   endereco: string | null;
   cidade: string | null;
-  uf: string | null;
-  orcamento_previsto: number | null;
+  estado: string | null;
+  orcamento_total_planejado: number | null;
   percentual_fisico: number | null;
   percentual_financeiro: number | null;
   desvio: number | null;

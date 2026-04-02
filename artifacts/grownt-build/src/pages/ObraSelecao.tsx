@@ -94,9 +94,9 @@ function ObraCard({ obra }: { obra: ResumoObra }) {
           <Badge variant="secondary" className="text-[10px] font-medium rounded-full px-2 py-0.5">
             {tipoLabel(obra.tipo)}
           </Badge>
-          {obra.cidade && obra.uf && (
+          {obra.cidade && obra.estado && (
             <span className="text-xs text-muted-foreground">
-              {obra.cidade}/{obra.uf}
+              {obra.cidade}/{obra.estado}
             </span>
           )}
         </div>
@@ -152,13 +152,17 @@ function ObraCard({ obra }: { obra: ResumoObra }) {
 const EMPTY_FORM: CreateObraInput = {
   nome: "",
   tipo: "VERTICAL",
+  subtipo: "RESIDENCIAL",
   endereco: "",
   cidade: "",
-  uf: "",
+  estado: "",
   area_total_m2: undefined,
-  orcamento_previsto: undefined,
-  data_inicio: "",
-  data_previsao_termino: "",
+  num_unidades: undefined,
+  num_pavimentos: undefined,
+  cnpj_spe: "",
+  orcamento_total_planejado: 0,
+  data_inicio_prevista: "",
+  data_fim_prevista: "",
 };
 
 export default function ObraSelecao() {
@@ -300,20 +304,40 @@ export default function ObraSelecao() {
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="tipo">Tipo</Label>
-              <Select
-                value={form.tipo}
-                onValueChange={(v) => setForm({ ...form, tipo: v })}
-              >
-                <SelectTrigger id="tipo">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="VERTICAL">Vertical</SelectItem>
-                  <SelectItem value="HORIZONTAL">Horizontal</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor="tipo">Tipo</Label>
+                <Select
+                  value={form.tipo}
+                  onValueChange={(v) => setForm({ ...form, tipo: v })}
+                >
+                  <SelectTrigger id="tipo">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="VERTICAL">Vertical</SelectItem>
+                    <SelectItem value="HORIZONTAL">Horizontal</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="subtipo">Subtipo</Label>
+                <Select
+                  value={form.subtipo}
+                  onValueChange={(v) => setForm({ ...form, subtipo: v })}
+                >
+                  <SelectTrigger id="subtipo">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="RESIDENCIAL">Residencial</SelectItem>
+                    <SelectItem value="COMERCIAL">Comercial</SelectItem>
+                    <SelectItem value="INDUSTRIAL">Industrial</SelectItem>
+                    <SelectItem value="INFRAESTRUTURA">Infraestrutura</SelectItem>
+                    <SelectItem value="MISTO">Misto</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -327,12 +351,12 @@ export default function ObraSelecao() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="uf">UF</Label>
+                <Label htmlFor="estado">Estado</Label>
                 <Select
-                  value={form.uf}
-                  onValueChange={(v) => setForm({ ...form, uf: v })}
+                  value={form.estado}
+                  onValueChange={(v) => setForm({ ...form, estado: v })}
                 >
-                  <SelectTrigger id="uf">
+                  <SelectTrigger id="estado">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -354,7 +378,7 @@ export default function ObraSelecao() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="area">Area Total (m²)</Label>
                 <Input
@@ -372,18 +396,33 @@ export default function ObraSelecao() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="orcamento">Orcamento Previsto (R$)</Label>
+                <Label htmlFor="unidades">Unidades</Label>
                 <Input
-                  id="orcamento"
+                  id="unidades"
                   type="number"
                   min={0}
-                  step={0.01}
-                  placeholder="0,00"
-                  value={form.orcamento_previsto ?? ""}
+                  placeholder="0"
+                  value={form.num_unidades ?? ""}
                   onChange={(e) =>
                     setForm({
                       ...form,
-                      orcamento_previsto: e.target.value ? Number(e.target.value) : undefined,
+                      num_unidades: e.target.value ? Number(e.target.value) : undefined,
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pavimentos">Pavimentos</Label>
+                <Input
+                  id="pavimentos"
+                  type="number"
+                  min={0}
+                  placeholder="0"
+                  value={form.num_pavimentos ?? ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      num_pavimentos: e.target.value ? Number(e.target.value) : undefined,
                     })
                   }
                 />
@@ -392,21 +431,50 @@ export default function ObraSelecao() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
-                <Label htmlFor="data_inicio">Data Inicio</Label>
+                <Label htmlFor="orcamento">Orcamento Planejado (R$) *</Label>
                 <Input
-                  id="data_inicio"
-                  type="date"
-                  value={form.data_inicio}
-                  onChange={(e) => setForm({ ...form, data_inicio: e.target.value })}
+                  id="orcamento"
+                  type="number"
+                  min={0}
+                  step={0.01}
+                  placeholder="0,00"
+                  value={form.orcamento_total_planejado || ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      orcamento_total_planejado: e.target.value ? Number(e.target.value) : 0,
+                    })
+                  }
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="data_fim">Previsao de Termino</Label>
+                <Label htmlFor="cnpj_spe">CNPJ da SPE</Label>
                 <Input
-                  id="data_fim"
+                  id="cnpj_spe"
+                  placeholder="00.000.000/0001-00"
+                  value={form.cnpj_spe}
+                  onChange={(e) => setForm({ ...form, cnpj_spe: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor="data_inicio_prevista">Data Inicio Prevista</Label>
+                <Input
+                  id="data_inicio_prevista"
                   type="date"
-                  value={form.data_previsao_termino}
-                  onChange={(e) => setForm({ ...form, data_previsao_termino: e.target.value })}
+                  value={form.data_inicio_prevista}
+                  onChange={(e) => setForm({ ...form, data_inicio_prevista: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="data_fim_prevista">Previsao de Termino</Label>
+                <Input
+                  id="data_fim_prevista"
+                  type="date"
+                  value={form.data_fim_prevista}
+                  onChange={(e) => setForm({ ...form, data_fim_prevista: e.target.value })}
                 />
               </div>
             </div>

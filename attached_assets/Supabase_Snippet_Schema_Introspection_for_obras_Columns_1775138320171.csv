@@ -1,0 +1,20 @@
+column_name,data_type,is_nullable
+id,uuid,NO
+nome,character varying,NO
+tipo,USER-DEFINED,NO
+subtipo,USER-DEFINED,NO
+endereco,text,YES
+cidade,character varying,YES
+estado,character varying,YES
+area_total_m2,numeric,YES
+num_unidades,integer,YES
+num_pavimentos,integer,YES
+cnpj_spe,character varying,YES
+engenheiro_responsavel_id,uuid,YES
+orcamento_total_planejado,numeric,NO
+data_inicio_prevista,date,YES
+data_fim_prevista,date,YES
+data_inicio_real,date,YES
+status,USER-DEFINED,YES
+created_at,timestamp with time zone,YES
+updated_at,timestamp with time zone,YES

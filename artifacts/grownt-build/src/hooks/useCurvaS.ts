@@ -31,8 +31,8 @@ export function useCurvaS(obraId: string | undefined) {
           .order("data_vencimento", { ascending: true }),
         supabase
           .from("vw_resumo_obra")
-          .select("orcamento_previsto")
-          .eq("id", obraId!)
+          .select("orcamento_total_planejado")
+          .eq("obra_id", obraId!)
           .maybeSingle(),
         supabase
           .from("etapas")
@@ -75,7 +75,7 @@ export function useCurvaS(obraId: string | undefined) {
         status: string;
       }>;
 
-      const orcamento = (obraRes.data as { orcamento_previsto: number } | null)?.orcamento_previsto ?? 0;
+      const orcamento = (obraRes.data as { orcamento_total_planejado: number } | null)?.orcamento_total_planejado ?? 0;
 
       if (avancos.length === 0 && lancamentos.length === 0) return [];
 

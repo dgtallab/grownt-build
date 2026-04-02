@@ -350,7 +350,7 @@ function DashboardContent() {
   const percentFinanceiro = resumo?.percentual_financeiro ?? 0;
   const desvioVal = resumo?.desvio ?? 0;
   const absDesvio = Math.abs(desvioVal);
-  const saldoRestante = (resumo?.orcamento_previsto ?? 0) - (resumo?.total_gasto ?? 0);
+  const saldoRestante = (resumo?.orcamento_total_planejado ?? 0) - (resumo?.total_gasto ?? 0);
 
   const sortedEtapas = [...(etapas ?? [])].sort(
     (a, b) => Math.abs(b.desvio_valor) - Math.abs(a.desvio_valor)

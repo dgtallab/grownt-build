@@ -11,8 +11,8 @@ function normalizeResumo(row: Record<string, unknown>): ResumoObra {
     status: (String(row.status ?? "PLANEJAMENTO").toUpperCase()) as ResumoObra["status"],
     endereco: (row.endereco ?? null) as string | null,
     cidade: (row.cidade ?? null) as string | null,
-    uf: (row.uf ?? null) as string | null,
-    orcamento_previsto: (row.orcamento_previsto ?? row.orcamento_total_planejado ?? null) as number | null,
+    estado: (row.estado ?? null) as string | null,
+    orcamento_total_planejado: (row.orcamento_total_planejado ?? null) as number | null,
     percentual_fisico: (row.percentual_fisico ?? null) as number | null,
     percentual_financeiro: (row.percentual_financeiro ?? null) as number | null,
     desvio: (row.desvio ?? null) as number | null,
@@ -26,13 +26,17 @@ export { normalizeResumo };
 export interface CreateObraInput {
   nome: string;
   tipo: string;
+  subtipo: string;
   endereco?: string;
   cidade?: string;
-  uf?: string;
+  estado?: string;
   area_total_m2?: number;
-  orcamento_previsto?: number;
-  data_inicio?: string;
-  data_previsao_termino?: string;
+  num_unidades?: number;
+  num_pavimentos?: number;
+  cnpj_spe?: string;
+  orcamento_total_planejado: number;
+  data_inicio_prevista?: string;
+  data_fim_prevista?: string;
 }
 
 export function useObras() {
@@ -62,51 +66,26 @@ export function useCreateObra() {
       const payload: Record<string, unknown> = {
         nome: input.nome,
         tipo: input.tipo.toLowerCase(),
+        subtipo: input.subtipo.toLowerCase(),
         status: "planejamento",
+        orcamento_total_planejado: input.orcamento_total_planejado ?? 0,
       };
 
-      const optionalFields: Array<[string, unknown]> = [
-        ["endereco", input.endereco],
-        ["cidade", input.cidade],
-        ["uf", input.uf],
-        ["area_total_m2", input.area_total_m2],
-        ["orcamento_previsto", input.orcamento_previsto],
-        ["orcamento_total_planejado", input.orcamento_previsto],
-        ["data_inicio", input.data_inicio],
-        ["data_previsao_termino", input.data_previsao_termino],
-      ];
+      if (input.endereco) payload.endereco = input.endereco;
+      if (input.cidade) payload.cidade = input.cidade;
+      if (input.estado) payload.estado = input.estado;
+      if (input.area_total_m2) payload.area_total_m2 = input.area_total_m2;
+      if (input.num_unidades) payload.num_unidades = input.num_unidades;
+      if (input.num_pavimentos) payload.num_pavimentos = input.num_pavimentos;
+      if (input.cnpj_spe) payload.cnpj_spe = input.cnpj_spe;
+      if (input.data_inicio_prevista) payload.data_inicio_prevista = input.data_inicio_prevista;
+      if (input.data_fim_prevista) payload.data_fim_prevista = input.data_fim_prevista;
 
-      for (const [key, value] of optionalFields) {
-        if (value !== undefined && value !== null && value !== "") {
-          payload[key] = value;
-        }
-      }
-
-      let result = await supabase
+      const { data, error } = await supabase
         .from("obras")
         .insert(payload)
         .select()
         .single();
-
-      if (result.error?.message?.includes("schema cache")) {
-        const safePayload: Record<string, unknown> = {
-          nome: payload.nome,
-          tipo: payload.tipo,
-          status: payload.status,
-        };
-        const safeFields = ["endereco", "cidade", "area_total_m2", "orcamento_previsto",
-          "orcamento_total_planejado", "data_inicio", "data_previsao_termino"];
-        for (const key of safeFields) {
-          if (payload[key] !== undefined) safePayload[key] = payload[key];
-        }
-        result = await supabase
-          .from("obras")
-          .insert(safePayload)
-          .select()
-          .single();
-      }
-
-      const { data, error } = result;
 
       if (error) throw error;
       return data as Obra;
@@ -137,6 +116,7 @@ export function useObraById(id: string | undefined) {
       return {
         ...row,
         tipo: String(row.tipo ?? "VERTICAL").toUpperCase(),
+        subtipo: String(row.subtipo ?? "RESIDENCIAL").toUpperCase(),
         status: String(row.status ?? "PLANEJAMENTO").toUpperCase(),
       } as Obra;
     },
