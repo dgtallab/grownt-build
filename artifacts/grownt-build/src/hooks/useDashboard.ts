@@ -2,6 +2,24 @@ import { useQuery } from "@tanstack/react-query";
 import { useSupabase } from "@/hooks/useSupabase";
 import type { ResumoObra, DetalheEtapa, AvancoTimeline } from "@/lib/types";
 
+function normalizeResumo(row: Record<string, unknown>): ResumoObra {
+  return {
+    id: (row.id ?? row.obra_id ?? "") as string,
+    nome: (row.nome ?? "") as string,
+    tipo: (String(row.tipo ?? "").toUpperCase()) as ResumoObra["tipo"],
+    status: (String(row.status ?? "").toUpperCase()) as ResumoObra["status"],
+    endereco: (row.endereco ?? null) as string | null,
+    cidade: (row.cidade ?? null) as string | null,
+    uf: (row.uf ?? null) as string | null,
+    orcamento_previsto: (row.orcamento_previsto ?? null) as number | null,
+    percentual_fisico: (row.percentual_fisico ?? null) as number | null,
+    percentual_financeiro: (row.percentual_financeiro ?? null) as number | null,
+    desvio: (row.desvio ?? null) as number | null,
+    total_gasto: (row.total_gasto ?? null) as number | null,
+    engenheiro_responsavel: (row.engenheiro_responsavel ?? null) as string | null,
+  };
+}
+
 export function useDashboardResumo(obraId: string | undefined) {
   const supabase = useSupabase();
 
@@ -9,14 +27,25 @@ export function useDashboardResumo(obraId: string | undefined) {
     queryKey: ["dashboard-resumo", obraId],
     enabled: !!obraId,
     queryFn: async () => {
-      const { data, error } = await supabase
+      let { data, error } = await supabase
         .from("vw_resumo_obra")
         .select("*")
         .eq("id", obraId!)
         .maybeSingle();
 
+      if (!data && !error) {
+        const fallback = await supabase
+          .from("vw_resumo_obra")
+          .select("*")
+          .eq("obra_id", obraId!)
+          .maybeSingle();
+        data = fallback.data;
+        error = fallback.error;
+      }
+
       if (error) throw error;
-      return data as ResumoObra | null;
+      if (!data) return null;
+      return normalizeResumo(data as Record<string, unknown>);
     },
   });
 }
@@ -35,9 +64,13 @@ export function useDashboardEtapas(obraId: string | undefined) {
         .order("ordem", { ascending: true });
 
       if (error) throw error;
-      return ((data ?? []) as DetalheEtapa[]).map((e) => ({
-        ...e,
-        sub_etapas: e.sub_etapas ?? [],
+      return ((data ?? []) as Record<string, unknown>[]).map((e) => ({
+        ...(e as unknown as DetalheEtapa),
+        status: String(e.status ?? "").toUpperCase() as DetalheEtapa["status"],
+        sub_etapas: ((e.sub_etapas ?? []) as Record<string, unknown>[]).map((s) => ({
+          ...(s as unknown as DetalheEtapa),
+          status: String(s.status ?? "").toUpperCase() as DetalheEtapa["status"],
+        })),
       }));
     },
   });
@@ -93,7 +126,10 @@ export function useDashboardSolicitacoesPendentes(obraId: string | undefined) {
         .from("solicitacoes_compra")
         .select("id", { count: "exact", head: true })
         .eq("obra_id", obraId!)
-        .in("status", ["PENDENTE_FINANCEIRO", "PENDENTE_GESTOR"]);
+        .in("status", [
+          "PENDENTE_FINANCEIRO", "PENDENTE_GESTOR",
+          "pendente_financeiro", "pendente_gestor",
+        ]);
 
       if (error) throw error;
       return count ?? 0;

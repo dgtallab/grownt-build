@@ -47,7 +47,10 @@ export function useEtapas(obraId: string | undefined) {
         .order("ordem", { ascending: true });
 
       if (error) throw error;
-      return (data ?? []) as Etapa[];
+      return ((data ?? []) as Record<string, unknown>[]).map((row) => ({
+        ...(row as unknown as Etapa),
+        status: String(row.status ?? "NAO_INICIADA").toUpperCase() as Etapa["status"],
+      }));
     },
   });
 
